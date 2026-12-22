@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="it" class="antialiased"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StipManager Pro — Autonomia Fiscale &amp; Cassaforte Cloud</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js, SheetJS (XLSX) e PDF.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .excel-cell {
+      width: 82px; padding: 3px 6px; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #fff; text-align: right;
+      font-weight: 600; font-size: 11px; outline: none;
+    }
+    .excel-cell:focus { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.18); }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.bottom-0{bottom:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.ml-1{margin-left:0.25rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-72{height:18rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[92vh\]{max-height:92vh}.w-1\.5{width:0.375rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-4xl{max-width:56rem}.max-w-\[1600px\]{max-width:1600px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-x-1 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.25rem * var(--tw-space-x-reverse));margin-left:calc(0.25rem * calc(1 - var(--tw-space-x-reverse)))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-l-2{border-left-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/30{background-color:rgb(255 251 235 / 0.3)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/40{background-color:rgb(236 253 245 / 0.4)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/30{background-color:rgb(238 242 255 / 0.3)}.bg-indigo-50\/40{background-color:rgb(238 242 255 / 0.4)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200\/70{background-color:rgb(226 232 240 / 0.7)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-50\/80{background-color:rgb(248 250 252 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-7{padding:1.75rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-2{padding-bottom:0.5rem}.pb-2\.5{padding-bottom:0.625rem}.pb-20{padding-bottom:5rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/30{--tw-shadow-color:rgb(99 102 241 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.hover\:border-rose-200:hover{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-700:hover{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}@media (min-width: 640px){.sm\:inline-flex{display:inline-flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:gap-2{gap:0.5rem}.sm\:p-5{padding:1.25rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:inline-flex{display:inline-flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:inline{display:inline}.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}@media (min-width: 1280px){.xl\:flex{display:flex}.xl\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.xl\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+  <!-- ==================== LOCK SCREEN OVERLAY (ZERO TRACCE) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/30">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">Sessione Bloccata</h2>
+        <p class="text-xs text-slate-500 mt-1">I dati in memoria sono stati azzerati per la tua privacy. Sblocca per riprendere il lavoro.</p>
+      </div>
+      <div class="space-y-2.5 text-left">
+        <button onclick="unlockLocalSession()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">Sblocca Sessione (Ricarica Dati)</button>
+        <button onclick="unlockAndGoPrivacy()" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">Apri Cassaforte / Sync Supabase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 truncate">StipManager Pro</h1>
+            <span id="syncStatusBadge" onclick="switchTab('privacy')" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer hover:bg-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Supabase OK</span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">Autonomia Fiscale &amp; Cassaforte Cloud</p>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Toggle Modalità PC Aziendale -->
+        <button id="btnWorkPcHeader" onclick="toggleWorkPcMode()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold transition-all" title="Modalità PC Aziendale: non salva in localStorage">
+          <span id="workPcDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span class="hidden lg:inline">PC Aziendale</span>
+        </button>
+
+        <!-- Blocca Ora -->
+        <button onclick="lockSessionNow()" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 transition-colors" title="Blocca Ora e azzera memoria">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        </button>
+
+        <!-- Export Excel -->
+        <button onclick="exportToExcel()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors" title="Esporta Excel multi-foglio (.xlsx)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden md:inline">Excel</span>
+        </button>
+
+        <!-- + Importa / Nuovo Mese -->
+        <button onclick="openImportModal('manual')" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          <span>Importa / Nuovo Mese</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6-Tab Navigation Bar -->
+    <div class="border-t border-slate-100 bg-slate-50/80">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto">
+        <nav class="inline-flex items-center bg-slate-200/70 p-1 rounded-xl gap-1 shrink-0" id="mainNav">
+          <button data-tab="stipendio" onclick="switchTab('stipendio')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">1. Stipendio (RAL)</button>
+          <button data-tab="trasferta" onclick="switchTab('trasferta')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">2. Trasferta &amp; Viaggio</button>
+          <button data-tab="completo" onclick="switchTab('completo')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">3. Riepilogo Completo</button>
+          <button data-tab="simulatore" onclick="switchTab('simulatore')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">4. Simulatore &amp; Risparmi</button>
+          <button data-tab="regole" onclick="switchTab('regole')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">⚙️ Regole Fiscali</button>
+          <button data-tab="privacy" onclick="switchTab('privacy')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-700 shadow-xs">🔐 Cassaforte &amp; Sync</button>
+        </nav>
+        <div id="headerRulePill" onclick="switchTab('regole')" class="hidden xl:flex items-center gap-2 text-[11px] text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer hover:border-indigo-300 transition-colors shrink-0">
+        <span class="font-bold text-indigo-600">Regole 2026:</span>
+        <span>IRPEF 23%/33%/43%</span> · <span>INPS 9.49%</span> · <span>Addiz: Reali</span>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-5 space-y-6 pb-20">
+
+    <!-- ==================== TAB 1: STIPENDIO (RAL) ==================== -->
+    <section id="view-stipendio" class="space-y-5 hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base text-slate-900">Stipendio Puro — RAL, 13ª, Straordinari &amp; Bonus</h2>
+          <p class="text-xs text-slate-500">Esclude completamente trasferte e ore viaggio. Usa le aliquote e gli scaglioni configurati per l'anno <strong><span class="lbl-year">2026</span></strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="yearPills-stipendio">
+        <button onclick="selectYear(2026)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs">2026</button>
+      
+        <button onclick="selectYear(2025)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">2025</button>
+      
+        <button onclick="selectYear(2024)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">2024</button>
+      
+        <button onclick="selectYear(2023)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">2023</button>
+      
+        <button onclick="selectYear(2022)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">2022</button>
+      
+        <button onclick="selectYear(2021)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">2021</button>
+      </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kpi-stipendio">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Lordo Stipendio RAL (2026)</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1">€ 38.057,94</div>
+          <div class="text-[11px] text-slate-500 mt-1">Base+13ª: € 27.310,02 · Str: € 6726,73</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione 33%</span></div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">€ 34.446,24</div>
+          <div class="text-[11px] text-slate-500 mt-1">Partenza esatta per Tab 2 Trasferta</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Trattenute Solo Stipendio</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-rose-600">€ 12.344,09</div>
+          <div class="text-[11px] text-slate-500 mt-1">Aliq. eff.: 32,4% · IRPEF: € 7329,44</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Netto Stimato RAL</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-emerald-600">€ 25.713,85</div>
+          <div class="text-[11px] text-slate-500 mt-1">Media mese: € 2337,62 (11m)</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar Scaglioni + Euro per scaglione -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4" id="irpefBar-stipendio">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-slate-900">Scaglioni IRPEF Raggiunti (Solo Stipendio 2026)</h3>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Detrazione Art. 13: € 1237,82</span>
+        </div>
+        <div class="relative h-5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:52.994217683076926%"></div>
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-500" style="left:43.07692307692308%" title="Soglia 28000 €"></div><div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-500" style="left:76.92307692307693%" title="Soglia 50000 €"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs tabular-nums">
+          
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[10px] text-slate-500">0–28.000 € (23%)</div>
+              <div class="font-bold text-slate-800">€ 28.000,00</div>
+              <div class="text-[11px] text-rose-600">IRPEF: € 6440,00</div>
+            </div>
+          
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[10px] text-slate-500">28.000–50.000 € (33%)</div>
+              <div class="font-bold text-slate-800">€ 6446,24</div>
+              <div class="text-[11px] text-rose-600">IRPEF: € 2127,26</div>
+            </div>
+          
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[10px] text-slate-500">&gt; 50.000 € (43%)</div>
+              <div class="font-bold text-slate-800">€ 0,00</div>
+              <div class="text-[11px] text-rose-600">IRPEF: € 0,00</div>
+            </div>
+          
+        </div>
+      </div>
+
+      <!-- Annual Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Resoconto Anno per Anno (Solo Stipendio RAL)</h3>
+            <p class="text-[11px] text-slate-500">Clicca una riga per selezionare l'anno nel dettaglio mensile</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Anno</th>
+                <th class="px-2 py-3 text-center">Mesi</th>
+                <th class="px-3 py-3 text-right">Base</th>
+                <th class="px-3 py-3 text-right">13ª</th>
+                <th class="px-3 py-3 text-right">Straord.</th>
+                <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right">Lordo RAL</th>
+                <th class="px-3 py-3 text-right">INPS</th>
+                <th class="px-3 py-3 text-right">Imp. IRPEF</th>
+                <th class="px-3 py-3 text-right">IRPEF Netta</th>
+                <th class="px-3 py-3 text-right">Addiz.</th>
+                <th class="px-3 py-3 text-right">Tot. Tratt.</th>
+                <th class="px-3 py-3 text-center">Scaglione</th>
+                <th class="px-3 py-3 text-right">Netto RAL</th>
+              </tr>
+            </thead>
+            <tbody id="annualTable-stipendio" class="divide-y divide-slate-100 tabular-nums">
+          <tr onclick="selectYear(2026)" class="bg-indigo-50/70 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2026</td>
+            <td class="px-2 py-2.5 text-center">11</td>
+            <td class="px-3 py-2.5 text-right">€ 27.310,02</td>
+            <td class="px-3 py-2.5 text-right">€ 0,00</td>
+            <td class="px-3 py-2.5 text-right">€ 6726,73</td>
+            <td class="px-3 py-2.5 text-right">€ 4021,19</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 38.057,94</td>
+            <td class="px-3 py-2.5 text-right">€ 3611,70</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 34.446,24</td>
+            <td class="px-3 py-2.5 text-right">€ 7329,44</td>
+            <td class="px-3 py-2.5 text-right">€ 1402,95</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 12.344,09</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">33%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 25.713,85</td>
+          </tr>
+        
+          <tr onclick="selectYear(2025)" class="hover:bg-slate-50 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2025</td>
+            <td class="px-2 py-2.5 text-center">12</td>
+            <td class="px-3 py-2.5 text-right">€ 28.965,34</td>
+            <td class="px-3 py-2.5 text-right">€ 2425,32</td>
+            <td class="px-3 py-2.5 text-right">€ 7506,22</td>
+            <td class="px-3 py-2.5 text-right">€ 1293,59</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 40.190,47</td>
+            <td class="px-3 py-2.5 text-right">€ 3814,08</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 36.376,39</td>
+            <td class="px-3 py-2.5 text-right">€ 8188,96</td>
+            <td class="px-3 py-2.5 text-right">€ 343,00</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 12.346,04</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">35%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 27.844,43</td>
+          </tr>
+        
+          <tr onclick="selectYear(2024)" class="hover:bg-slate-50 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2024</td>
+            <td class="px-2 py-2.5 text-center">12</td>
+            <td class="px-3 py-2.5 text-right">€ 25.827,06</td>
+            <td class="px-3 py-2.5 text-right">€ 2152,29</td>
+            <td class="px-3 py-2.5 text-right">€ 4447,46</td>
+            <td class="px-3 py-2.5 text-right">€ 8048,29</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 40.475,10</td>
+            <td class="px-3 py-2.5 text-right">€ 3841,09</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 36.634,01</td>
+            <td class="px-3 py-2.5 text-right">€ 8301,49</td>
+            <td class="px-3 py-2.5 text-right">€ 945,11</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 13.087,69</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">35%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 27.387,41</td>
+          </tr>
+        
+          <tr onclick="selectYear(2023)" class="hover:bg-slate-50 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2023</td>
+            <td class="px-2 py-2.5 text-center">12</td>
+            <td class="px-3 py-2.5 text-right">€ 23.566,24</td>
+            <td class="px-3 py-2.5 text-right">€ 1963,86</td>
+            <td class="px-3 py-2.5 text-right">€ 4329,37</td>
+            <td class="px-3 py-2.5 text-right">€ 712,51</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 30.571,98</td>
+            <td class="px-3 py-2.5 text-right">€ 2901,28</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 27.670,70</td>
+            <td class="px-3 py-2.5 text-right">€ 4677,53</td>
+            <td class="px-3 py-2.5 text-right">€ 822,88</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 8401,69</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">25%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 22.170,29</td>
+          </tr>
+        
+          <tr onclick="selectYear(2022)" class="hover:bg-slate-50 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2022</td>
+            <td class="px-2 py-2.5 text-center">12</td>
+            <td class="px-3 py-2.5 text-right">€ 22.310,68</td>
+            <td class="px-3 py-2.5 text-right">€ 1859,20</td>
+            <td class="px-3 py-2.5 text-right">€ 4731,92</td>
+            <td class="px-3 py-2.5 text-right">€ 578,52</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 29.480,32</td>
+            <td class="px-3 py-2.5 text-right">€ 2797,68</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 26.682,64</td>
+            <td class="px-3 py-2.5 text-right">€ 4340,07</td>
+            <td class="px-3 py-2.5 text-right">€ 579,97</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 7717,72</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">25%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 21.762,60</td>
+          </tr>
+        
+          <tr onclick="selectYear(2021)" class="hover:bg-slate-50 cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">2021</td>
+            <td class="px-2 py-2.5 text-center">9</td>
+            <td class="px-3 py-2.5 text-right">€ 16.551,76</td>
+            <td class="px-3 py-2.5 text-right">€ 1379,32</td>
+            <td class="px-3 py-2.5 text-right">€ 2669,79</td>
+            <td class="px-3 py-2.5 text-right">€ 282,84</td>
+            <td class="px-3 py-2.5 text-right font-semibold">€ 20.883,71</td>
+            <td class="px-3 py-2.5 text-right">€ 1981,86</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">€ 18.901,85</td>
+            <td class="px-3 py-2.5 text-right">€ 2446,38</td>
+            <td class="px-3 py-2.5 text-right">€ 0,00</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">€ 4428,24</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">27%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">€ 16.455,47</td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monthly Table with Excel Inline Edit Toggle -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Dettaglio Mese per Mese — <span class="lbl-year">2026</span> (Solo Stipendio)</h3>
+            <p class="text-[11px] text-slate-500">Attiva la Modalità Griglia Excel per modificare qualsiasi cella direttamente in tabella</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleExcelEdit('stipendio')" id="btnExcel-stipendio" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all bg-white text-slate-700 border-slate-200 hover:bg-slate-50">✏️ Modifica Griglia Excel</button>
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl text-[11px] font-semibold">
+              <button onclick="setMonthlyMode('prorata')" class="mmode-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-xs" data-mmode="prorata">Pro-rata Annuo</button>
+              <button onclick="setMonthlyMode('progressive')" class="mmode-btn px-2.5 py-1 rounded-lg text-slate-500" data-mmode="progressive">Progressivo Gen→Dic</button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Mese</th>
+                <th class="px-3 py-3 text-right">Base</th>
+                <th class="px-3 py-3 text-right">13ª</th>
+                <th class="px-3 py-3 text-right">Straord.</th>
+                <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right">Lordo RAL</th>
+                <th class="px-3 py-3 text-right">INPS</th>
+                <th class="px-3 py-3 text-right">Imp. IRPEF</th>
+                <th class="px-3 py-3 text-right">IRPEF Netta</th>
+                <th class="px-3 py-3 text-right">Addiz.</th>
+                <th class="px-3 py-3 text-right">Netto RAL</th>
+                <th class="px-3 py-3 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTable-stipendio" class="divide-y divide-slate-100 tabular-nums">
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">gennaio</td>
+            <td class="px-3 py-2 text-right">€ 2448,32</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 664,16</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3170,52</td>
+            <td class="px-3 py-2 text-right">€ 300,88</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2869,64</td>
+            <td class="px-3 py-2 text-right">€ 610,60</td>
+            <td class="px-3 py-2 text-right">€ 116,88</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2142,16</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(58)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(58)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">febbraio</td>
+            <td class="px-3 py-2 text-right">€ 2448,32</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 1025,50</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3531,86</td>
+            <td class="px-3 py-2 text-right">€ 335,17</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 3196,69</td>
+            <td class="px-3 py-2 text-right">€ 680,19</td>
+            <td class="px-3 py-2 text-right">€ 130,20</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2386,30</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(59)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(59)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">marzo</td>
+            <td class="px-3 py-2 text-right">€ 2448,32</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 626,23</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3132,59</td>
+            <td class="px-3 py-2 text-right">€ 297,28</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2835,31</td>
+            <td class="px-3 py-2 text-right">€ 603,29</td>
+            <td class="px-3 py-2 text-right">€ 115,48</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2116,53</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(60)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(60)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">aprile</td>
+            <td class="px-3 py-2 text-right">€ 2448,32</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 876,55</td>
+            <td class="px-3 py-2 text-right">€ 152,21</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3477,08</td>
+            <td class="px-3 py-2 text-right">€ 329,97</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 3147,11</td>
+            <td class="px-3 py-2 text-right">€ 669,64</td>
+            <td class="px-3 py-2 text-right">€ 128,18</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2349,29</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(61)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(61)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">maggio</td>
+            <td class="px-3 py-2 text-right">€ 2448,32</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 705,84</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3212,20</td>
+            <td class="px-3 py-2 text-right">€ 304,84</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2907,36</td>
+            <td class="px-3 py-2 text-right">€ 618,63</td>
+            <td class="px-3 py-2 text-right">€ 118,41</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2170,32</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(62)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(62)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">giugno</td>
+            <td class="px-3 py-2 text-right">€ 2501,59</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 495,32</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3054,95</td>
+            <td class="px-3 py-2 text-right">€ 289,91</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2765,04</td>
+            <td class="px-3 py-2 text-right">€ 588,34</td>
+            <td class="px-3 py-2 text-right">€ 112,62</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2064,08</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(63)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(63)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">luglio</td>
+            <td class="px-3 py-2 text-right">€ 2501,49</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 802,32</td>
+            <td class="px-3 py-2 text-right">€ 2929,10</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 6232,91</td>
+            <td class="px-3 py-2 text-right">€ 591,50</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 5641,41</td>
+            <td class="px-3 py-2 text-right">€ 1200,37</td>
+            <td class="px-3 py-2 text-right">€ 229,77</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 4211,27</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(64)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(64)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">agosto</td>
+            <td class="px-3 py-2 text-right">€ 2501,59</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 1144,47</td>
+            <td class="px-3 py-2 text-right">€ 154,25</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 3800,31</td>
+            <td class="px-3 py-2 text-right">€ 360,65</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 3439,66</td>
+            <td class="px-3 py-2 text-right">€ 731,89</td>
+            <td class="px-3 py-2 text-right">€ 140,09</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 2567,68</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(65)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(65)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">settembre</td>
+            <td class="px-3 py-2 text-right">€ 2501,49</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 325,34</td>
+            <td class="px-3 py-2 text-right">€ 58,04</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 2884,87</td>
+            <td class="px-3 py-2 text-right">€ 273,77</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2611,10</td>
+            <td class="px-3 py-2 text-right">€ 555,59</td>
+            <td class="px-3 py-2 text-right">€ 106,35</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 1949,16</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(66)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(66)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">ottobre</td>
+            <td class="px-3 py-2 text-right">€ 2531,13</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 53,68</td>
+            <td class="px-3 py-2 text-right">€ 170,02</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 2754,83</td>
+            <td class="px-3 py-2 text-right">€ 261,43</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2493,40</td>
+            <td class="px-3 py-2 text-right">€ 530,54</td>
+            <td class="px-3 py-2 text-right">€ 101,55</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 1861,30</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(67)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(67)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">novembre</td>
+            <td class="px-3 py-2 text-right">€ 2531,13</td>
+            <td class="px-3 py-2 text-right">€ 0,00</td>
+            <td class="px-3 py-2 text-right">€ 7,32</td>
+            <td class="px-3 py-2 text-right">€ 267,37</td>
+            <td class="px-3 py-2 text-right font-semibold">€ 2805,82</td>
+            <td class="px-3 py-2 text-right">€ 266,27</td>
+            <td class="px-3 py-2 text-right text-indigo-700">€ 2539,55</td>
+            <td class="px-3 py-2 text-right">€ 540,36</td>
+            <td class="px-3 py-2 text-right">€ 103,43</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">€ 1895,75</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(68)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(68)" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        </tbody>
+            <tfoot id="monthlyFoot-stipendio" class="bg-slate-50 font-bold border-t-2 border-slate-200 tabular-nums">
+        <tr>
+          <td class="px-3 py-2.5">TOTALE (11m)</td>
+          <td class="px-3 py-2.5 text-right">€ 27.310,02</td>
+          <td class="px-3 py-2.5 text-right">€ 0,00</td>
+          <td class="px-3 py-2.5 text-right">€ 6726,73</td>
+          <td class="px-3 py-2.5 text-right">€ 4021,19</td>
+          <td class="px-3 py-2.5 text-right">€ 38.057,94</td>
+          <td class="px-3 py-2.5 text-right">€ 3611,70</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">€ 34.446,24</td>
+          <td class="px-3 py-2.5 text-right">€ 7329,44</td>
+          <td class="px-3 py-2.5 text-right">€ 1402,95</td>
+          <td class="px-3 py-2.5 text-right text-emerald-600">€ 25.713,85</td>
+          <td></td>
+        </tr>
+      </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRASFERTA & VIAGGIO ==================== -->
+    <section id="view-trasferta" class="hidden space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base text-slate-900">Trasferta &amp; Ore Viaggio (Calcolo a Scaglione Marginale)</h2>
+          <p class="text-xs text-slate-500">Le trattenute IRPEF <strong>partono esattamente dall'imponibile RAL</strong> raggiunto nella Tab 1, mai da 0 €.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="yearPills-trasferta"></div>
+      </div>
+
+      <!-- Stacked Bar & Marginal Breakdown -->
+      <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-xs space-y-4" id="continuityBanner-trasferta"></div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kpi-trasferta"></div>
+
+      <!-- Annual Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200">
+          <h3 class="font-bold text-sm text-slate-900">Resoconto Anno per Anno (Trasferta &amp; Ore Viaggio)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Anno</th>
+                <th class="px-3 py-3 text-right">Partenza RAL</th>
+                <th class="px-3 py-3 text-right">Trasf. Tass.</th>
+                <th class="px-3 py-3 text-right">Ore Viaggio</th>
+                <th class="px-3 py-3 text-right">Tot. Tass.</th>
+                <th class="px-3 py-3 text-right">INPS Marg.</th>
+                <th class="px-3 py-3 text-right">IRPEF Marg.</th>
+                <th class="px-3 py-3 text-right">Perd. Detr.</th>
+                <th class="px-3 py-3 text-right">Addiz.</th>
+                <th class="px-3 py-3 text-right">Tot. Tratt.</th>
+                <th class="px-3 py-3 text-right">Aliq. Marg.</th>
+                <th class="px-3 py-3 text-right">Esentasse</th>
+                <th class="px-3 py-3 text-right">Rimborsi</th>
+                <th class="px-3 py-3 text-right">Netto Trasf.</th>
+              </tr>
+            </thead>
+            <tbody id="annualTable-trasferta" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monthly Table with Excel Inline Edit Toggle -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Dettaglio Mese per Mese — <span class="lbl-year">2026</span> (Trasferta &amp; Viaggio)</h3>
+          </div>
+          <button onclick="toggleExcelEdit('trasferta')" id="btnExcel-trasferta" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all"></button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Mese</th>
+                <th class="px-3 py-3 text-right">Trasf. Tassata</th>
+                <th class="px-3 py-3 text-right">Ore Viaggio</th>
+                <th class="px-3 py-3 text-right">Tot. Tassabile</th>
+                <th class="px-3 py-3 text-right">Tratt. Marginali</th>
+                <th class="px-3 py-3 text-right">Netto Tassata</th>
+                <th class="px-3 py-3 text-right">Esentasse</th>
+                <th class="px-3 py-3 text-right">Rimborsi</th>
+                <th class="px-3 py-3 text-right">Netto Tot. Trasf.</th>
+                <th class="px-3 py-3 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTable-trasferta" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot id="monthlyFoot-trasferta" class="bg-slate-50 font-bold border-t-2 border-slate-200 tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RIEPILOGO COMPLETO ==================== -->
+    <section id="view-completo" class="hidden space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base text-slate-900">Riepilogo Completo — Stipendio + Trasferta &amp; Viaggio</h2>
+          <p class="text-xs text-slate-500"><strong>Lordo Totale</strong> = solo imponibile tassabile (Esentasse e Rimborsi sempre esclusi dal lordo e sommati solo al netto).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="yearPills-completo"></div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="kpi-completo"></div>
+
+      <!-- 2 Charts -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="font-bold text-sm text-slate-900 mb-3">Andamento Mensile — <span class="lbl-year">2026</span></h3>
+          <div class="relative h-72 w-full"><canvas id="chart-completo-mensile"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="font-bold text-sm text-slate-900 mb-3">Trend Storico Multi-Anno &amp; Pressione Fiscale</h3>
+          <div class="relative h-72 w-full"><canvas id="chart-completo-trend"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Complete Annual Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-slate-900">Tabella Annuale Completa</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Lordo Tot. = RAL + Trasf. Tass. + Ore Viaggio (No Esentasse)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Anno</th>
+                <th class="px-3 py-3">Azienda</th>
+                <th class="px-2 py-3 text-center">Mesi</th>
+                <th class="px-3 py-3 text-right">Lordo RAL</th>
+                <th class="px-3 py-3 text-right">Trasf.+Viag.</th>
+                <th class="px-3 py-3 text-right">Lordo Tot.</th>
+                <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+                <th class="px-3 py-3 text-right">Tot. Tratt.</th>
+                <th class="px-3 py-3 text-right">INPS %</th>
+                <th class="px-3 py-3 text-right">IRPEF %</th>
+                <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+                <th class="px-3 py-3 text-right">Netto Stim.</th>
+                <th class="px-3 py-3 text-right">Netto Reale</th>
+                <th class="px-3 py-3 text-right">Delta Δ</th>
+              </tr>
+            </thead>
+            <tbody id="annualTable-completo" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete Monthly Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200">
+          <h3 class="font-bold text-sm text-slate-900">Tabella Mensile Completa — <span class="lbl-year">2026</span></h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-3">Mese</th>
+                <th class="px-3 py-3">Azienda</th>
+                <th class="px-3 py-3 text-right">Lordo Tot.</th>
+                <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+                <th class="px-3 py-3 text-right">INPS %</th>
+                <th class="px-3 py-3 text-right">IRPEF %</th>
+                <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+                <th class="px-3 py-3 text-right">Netto Stim.</th>
+                <th class="px-3 py-3 text-right">Netto Reale</th>
+                <th class="px-3 py-3 text-right">TFR</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTable-completo" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot id="monthlyFoot-completo" class="bg-slate-50 font-bold border-t-2 border-slate-200 tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Career Comparison -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Confronto Carriera per Azienda</h3>
+            <p class="text-xs text-slate-500" id="careerDivisorInfo"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="careerCompareGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SIMULATORE & RISPARMI ==================== -->
+    <section id="view-simulatore" class="hidden space-y-6">
+      <!-- Simulatore Trasferta -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">Simulatore Trasferta — Misto Vitto vs Forfait (1–6 Giorni)</h2>
+            <p class="text-xs text-slate-500">Tutti i parametri sono liberamente modificabili e salvati automaticamente</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold bg-indigo-50 text-indigo-800 px-3 py-1.5 rounded-xl border border-indigo-200 cursor-pointer">
+            <input id="simUseRealMarginal" type="checkbox" onchange="updateSimParam('useRealMarginal', this.checked)" class="rounded text-indigo-600">
+            Usa aliquota marginale reale <span class="lbl-year">2026</span> (<span id="simRealMargLbl"></span>)
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
+          <label class="block"><span class="text-slate-500 font-medium">Giorni (1–6)</span><input id="sim_giorni" type="number" min="1" max="6" oninput="updateSimParam('giorni', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Indennità Forfait/g (€)</span><input id="sim_forfait" type="number" step="0.5" oninput="updateSimParam('forfaitGiorno', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Franchigia Esente Forfait/g</span><input id="sim_esenteForfait" type="number" step="0.01" oninput="updateSimParam('esenteForfait', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Indennità Misto/g (€)</span><input id="sim_misto" type="number" step="0.5" oninput="updateSimParam('mistoGiorno', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Franchigia Esente Misto/g</span><input id="sim_esenteMisto" type="number" step="0.01" oninput="updateSimParam('esenteMisto', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Aliquota Manuale (%)</span><input id="sim_taxManual" type="number" step="0.5" oninput="updateSimParam('manualTaxPct', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Rimborso Vitto/g (€)</span><input id="sim_vitto" type="number" step="1" oninput="updateSimParam('vittoGiorno', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Costo Hotel/notte (€)</span><input id="sim_hotel" type="number" step="1" oninput="updateSimParam('hotelNotte', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Ore Viaggio Tot. (h)</span><input id="sim_oreViag" type="number" step="0.5" oninput="updateSimParam('oreViaggio', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          <label class="block"><span class="text-slate-500 font-medium">Tariffa Ora Viaggio (€)</span><input id="sim_tarViag" type="number" step="0.5" oninput="updateSimParam('tariffaViaggio', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="simComparisonCards"></div>
+      </div>
+
+      <!-- Risparmi & Patrimonio -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">Risparmi &amp; Patrimonio Accumulato</h2>
+            <p class="text-xs text-slate-500">Tracciamento entrate/uscite risparmio confrontato con il netto reale incassato</p>
+          </div>
+          <button onclick="addSavingRow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Aggiungi Voce Risparmio</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="kpi-risparmi"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5">Periodo / Anno</th>
+                  <th class="px-3 py-2.5">Descrizione</th>
+                  <th class="px-3 py-2.5 text-right">Entrate (+)</th>
+                  <th class="px-3 py-2.5 text-right">Uscite (-)</th>
+                  <th class="px-3 py-2.5 text-right">Saldo</th>
+                  <th class="px-2 py-2.5"></th>
+                </tr>
+              </thead>
+              <tbody id="savingsTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            </table>
+          </div>
+          <div class="relative h-64 w-full"><canvas id="chart-risparmi"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REGOLE FISCALI & AUTONOMIA ==================== -->
+    <section id="view-regole" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">⚙️ Regole Fiscali Anno per Anno (Autonomia Totale)</h2>
+            <p class="text-xs text-slate-500">Modifica liberamente scaglioni IRPEF, aliquote INPS, detrazioni Art. 13 e addizionali. Ogni modifica ricalcola l'intera app all'istante.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="addNewFiscalYear()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Aggiungi Anno Fiscale</button>
+            <button onclick="cloneFromPrevYear()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold">Clona da Anno Precedente</button>
+          </div>
+        </div>
+
+        <!-- Year Selector for Rules -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100" id="rulesYearPills"></div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 font-semibold">Preset rapidi per l'anno <strong id="lblRulesYear">2026</strong>:</span>
+          <button onclick="applyYearBracketPreset('2024')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-semibold">Preset 2024-25 (23/35/43%)</button>
+          <button onclick="applyYearBracketPreset('2026')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-semibold">Preset 2026 (23/33/43%)</button>
+        </div>
+
+        <!-- Dynamic IRPEF Brackets Table -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700">Scaglioni IRPEF Dinamici</h3>
+            <button onclick="addBracketRow()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">+ Aggiungi Scaglione</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50/70 text-[11px] text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Da (€)</th>
+                  <th class="px-4 py-2.5">A (€) — lascia vuoto per Infinito</th>
+                  <th class="px-4 py-2.5">Aliquota (%)</th>
+                  <th class="px-4 py-2.5 text-right">Elimina</th>
+                </tr>
+              </thead>
+              <tbody id="bracketsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INPS + Detrazioni + Addizionali Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+          <!-- INPS -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+            <h3 class="font-bold text-slate-800 uppercase tracking-wide">Contributi INPS</h3>
+            <label class="block">
+              <span class="text-slate-600 font-medium">Aliquota INPS Dipendente (%)</span>
+              <input id="r_inpsRate" type="number" step="0.01" oninput="updateCurrentYearRule('inpsRate', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold tabular-nums">
+            </label>
+            <label class="flex items-center justify-between pt-1 cursor-pointer">
+              <span class="font-semibold text-slate-700">Aliquota aggiuntiva +1%</span>
+              <input id="r_inpsExtraOn" type="checkbox" onchange="updateCurrentYearRule('inpsExtraOn', this.checked)" class="w-4 h-4 rounded text-indigo-600">
+            </label>
+            <label class="block">
+              <span class="text-slate-600 font-medium">Soglia +1% INPS (€)</span>
+              <input id="r_inpsExtraLimit" type="number" step="1" oninput="updateCurrentYearRule('inpsExtraLimit', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold tabular-nums">
+            </label>
+          </div>
+
+          <!-- Detrazione Art. 13 -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 uppercase tracking-wide">Detrazione Art. 13 TUIR</h3>
+              <input id="r_detOn" type="checkbox" onchange="updateCurrentYearRule('detOn', this.checked)" class="w-4 h-4 rounded text-indigo-600">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block"><span class="text-slate-500">Soglia 1 (€)</span><input id="r_detS1" type="number" oninput="updateCurrentYearRule('detS1', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-500">Max Fascia 1 (€)</span><input id="r_detImp1" type="number" oninput="updateCurrentYearRule('detImp1', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-500">Soglia 2 (€)</span><input id="r_detS2" type="number" oninput="updateCurrentYearRule('detS2', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-500">Base Fascia 2 (€)</span><input id="r_detBase2" type="number" oninput="updateCurrentYearRule('detBase2', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-500">Quota Var. 2 (€)</span><input id="r_detVar2" type="number" oninput="updateCurrentYearRule('detVar2', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-500">Azzeramento (€)</span><input id="r_detS3" type="number" oninput="updateCurrentYearRule('detS3', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"></label>
+            </div>
+          </div>
+
+          <!-- Addizionali -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+            <h3 class="font-bold text-slate-800 uppercase tracking-wide">Addizionali Reg. &amp; Com.</h3>
+            <select id="r_addizMode" onchange="updateCurrentYearRule('addizMode', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold">
+              <option value="reali">Usa addizionali reali da busta paga (rata)</option>
+              <option value="stima">Usa % stimata su imponibile IRPEF</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block"><span class="text-slate-600">Regionale (%)</span><input id="r_regPct" type="number" step="0.01" oninput="updateCurrentYearRule('regPct', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-bold"></label>
+              <label class="block"><span class="text-slate-600">Comunale (%)</span><input id="r_comPct" type="number" step="0.01" oninput="updateCurrentYearRule('comPct', this.value)" class="mt-1 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-bold"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Settings: Alert, Divisori, Aziende -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Soglie Alert &amp; Divisori Paga</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block"><span class="text-slate-500">Alert Soglia 1 (€)</span><input id="g_alert1" type="number" oninput="updateGlobalSetting('alert1', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+            <label class="block"><span class="text-slate-500">Alert Soglia 2 (€)</span><input id="g_alert2" type="number" oninput="updateGlobalSetting('alert2', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+            <label class="block"><span class="text-slate-500">Divisore Giornaliero</span><input id="g_divGiorni" type="number" oninput="updateGlobalSetting('divGiorni', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+            <label class="block"><span class="text-slate-500">Divisore Orario</span><input id="g_divOre" type="number" oninput="updateGlobalSetting('divOre', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Gestione Aziende</h3>
+          <div class="flex gap-2">
+            <input id="newCompanyInput" type="text" placeholder="Nuova azienda (es. FINCANTIERI)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 uppercase font-semibold">
+            <button onclick="addCompany()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Aggiungi</button>
+          </div>
+          <div id="companiesChips" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CASSAFORTE, PRIVACY & SYNC SUPABASE ==================== -->
+    <section id="view-privacy" class="space-y-5">
+      <!-- Modalità PC Aziendale -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">🛡️ Modalità PC Aziendale (Zero Tracce)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Se attiva, l'app non scrive nulla in <code class="bg-slate-100 px-1 rounded">localStorage</code> e blocca automaticamente la sessione dopo inattività.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="autoLockSelect" onchange="updateAutoLock(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <option value="0">Blocco automatico: OFF</option>
+            <option value="5">Blocco dopo 5 min</option>
+            <option value="10">Blocco dopo 10 min</option>
+            <option value="15">Blocco dopo 15 min</option>
+          </select>
+          <button onclick="clearLocalStorageNow()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Pulisci localStorage</button>
+          <button onclick="lockSessionNow()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">🔒 Blocca Ora</button>
+        </div>
+      </div>
+
+      <!-- Supabase Sync + Encrypted Backup Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+        <!-- Supabase Cloud Sync -->
+        <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-xs space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-900">☁️ Sincronizzazione Cloud Supabase (AES-256-GCM)</h3>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px]">Zero-Knowledge</span>
+            </div>
+            <p class="text-slate-500 mt-1">I dati vengono cifrati nel tuo browser con PBKDF2 (250.000 iterazioni) + AES-256-GCM <strong>prima</strong> di essere inviati alla tabella <code class="bg-slate-100 px-1 rounded">public.stip_vault</code>. Senza configurare Supabase l'app funziona già al 100% in locale.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block"><span class="text-slate-600 font-semibold">Project URL</span><input id="sb_url" type="url" placeholder="https://xxxx.supabase.co" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px]"></label>
+            <label class="block"><span class="text-slate-600 font-semibold">Anon Public Key</span><input id="sb_key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px]"></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="block"><span class="text-slate-600 font-semibold">Email Account Supabase</span><input id="sb_email" type="email" placeholder="tuamail@esempio.it" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"></label>
+              <label class="block"><span class="text-slate-600 font-semibold">Password Account Supabase</span><input id="sb_pass" type="password" placeholder="••••••••" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"></label>
+            </div>
+            <label class="block"><span class="text-indigo-700 font-bold">Password Master Crittografia (AES-256)</span><input id="sb_master" type="password" placeholder="La tua password segreta per cifrare/decifrare" class="mt-1 w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 font-semibold"></label>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="supabasePull()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Accedi e Scarica da Supabase</button>
+            <button onclick="supabasePush()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Cifra e Salva su Supabase</button>
+            <button onclick="supabaseLogout()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold">Disconnetti</button>
+          </div>
+          <div id="sbStatusMsg" class="p-2.5 rounded-xl font-semibold text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">Scaricati e decifrati 68 mesi da Supabase!</div>
+        </div>
+
+        <!-- Backup Cifrato .enc + Export Vari -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+          <div class="space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">📧 Backup Cifrato (.enc) per Email</h3>
+            <p class="text-slate-500">Esporta un piccolo file cifrato AES-256-GCM da inviarti via email. Senza la Password Master è completamente illeggibile.</p>
+            <input id="enc_master" type="password" placeholder="Password Master per file .enc" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportEncryptedBackup()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Esporta Backup Cifrato (.enc)</button>
+              <label class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold cursor-pointer">
+                Importa Backup (.enc)
+                <input type="file" accept=".enc,.json" class="hidden" onchange="importEncryptedBackup(event)">
+              </label>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">📦 Altri Export &amp; Pubblicazione Sicura</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportToExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Esporta Excel (.xlsx)</button>
+              <button onclick="exportJSON()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold">Esporta JSON</button>
+              <label class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold cursor-pointer">
+                Importa JSON
+                <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+              </label>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+              <div class="font-bold text-amber-900">Pubblica su Smartphone senza dati nel codice</div>
+              <p class="text-[11px] text-amber-800">Scarica una copia di questa app con <code>INITIAL_RECORDS = []</code> (vuota): potrai caricarla su qualsiasi hosting pubblico per il telefono e scaricare i tuoi dati cifrati da Supabase solo dopo il login.</p>
+              <button onclick="downloadCleanHtmlApp()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold">Scarica App Pulita (HTML senza dati in chiaro)</button>
+            </div>
+            <button onclick="confirmResetDefaults()" class="text-rose-600 hover:underline font-semibold pt-1">Ripristina Dati Originali (68 mesi + Regole default)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== GLOBAL IMPORT / EDIT MODAL ==================== -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="importModalTitle" class="font-bold text-base text-slate-900">Importa / Nuovo Mese</h3>
+          <p class="text-xs text-slate-500">Carica PDF, Excel/CSV oppure inserisci manualmente il mese odierno</p>
+        </div>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="px-5 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 text-xs font-bold">
+        <button type="button" onclick="switchImportTab('pdf')" data-itab="pdf" class="itab-btn pb-2.5 px-3 border-b-2">A. Carica PDF Busta Paga</button>
+        <button type="button" onclick="switchImportTab('excel')" data-itab="excel" class="itab-btn pb-2.5 px-3 border-b-2">B. Importa Excel / CSV</button>
+        <button type="button" onclick="switchImportTab('manual')" data-itab="manual" class="itab-btn pb-2.5 px-3 border-b-2">C. Inserimento Manuale Guidato</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- PDF Tab -->
+        <div id="itab-pdf" class="hidden space-y-3">
+          <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-2xl p-5 text-center cursor-pointer" onclick="document.getElementById('pdfFileInput').click()">
+            <input id="pdfFileInput" type="file" accept=".pdf" class="hidden" onchange="handlePdfFile(event)">
+            <p class="text-sm font-bold text-slate-800">Seleziona il PDF della busta paga (Zucchetti, Inaz, TeamSystem, Leonardo)</p>
+            <p class="text-xs text-slate-500 mt-1">Elaborazione 100% locale nel browser</p>
+          </div>
+          <div id="pdfStatus" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200"></div>
+        </div>
+
+        <!-- Excel Tab -->
+        <div id="itab-excel" class="hidden space-y-3">
+          <div class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer" onclick="document.getElementById('excelFileInput').click()">
+            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFile(event)">
+            <p class="text-sm font-bold text-slate-800">Seleziona un file Excel (.xlsx / .csv)</p>
+          </div>
+          <div id="excelPreviewBox" class="hidden space-y-2">
+            <div id="excelPreviewSummary" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl"></div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="confirmExcelImport('merge')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Unisci / Aggiorna</button>
+              <button type="button" onclick="confirmExcelImport('replace')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Sostituisci Tutto</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Structured Form -->
+        <div id="structuredFormWrap" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="font-semibold text-slate-600">Anno: <input id="f_anno" type="number" oninput="updateFormLivePreview()" class="ml-1 w-20 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></label>
+              <label class="font-semibold text-slate-600">Mese: <select id="f_mese" onchange="updateFormLivePreview()" class="ml-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold capitalize"></select></label>
+              <label class="font-semibold text-slate-600">Azienda: <select id="f_azienda" class="ml-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"></select></label>
+            </div>
+            <button type="button" onclick="duplicateFromLastMonth()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold">Duplica dal mese precedente</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/30 p-3.5 space-y-2">
+              <h4 class="font-bold text-indigo-800 uppercase">1. Stipendio (RAL)</h4>
+              <label class="block"><span>Stipendio Base (€)</span><input id="f_stipendio_base" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>13ª Mensilità (€)</span><input id="f_tredicesima" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>Straordinari (€)</span><input id="f_straordinari" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>Bonus / Altro Lordo (€)</span><input id="f_bonus_altro" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/30 p-3.5 space-y-2">
+              <h4 class="font-bold text-amber-800 uppercase">2. Trasferta &amp; Viaggio</h4>
+              <label class="block"><span>Trasferta Tassata (€)</span><input id="f_trasferta_tassata" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>Ore Viaggio (€)</span><input id="f_ore_viaggio" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>Trasferta Esentasse (€)</span><input id="f_trasferta_esentasse" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              <label class="block"><span>Rimborsi Spese (€)</span><input id="f_rimborso" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+              <h4 class="font-bold text-slate-700 uppercase">3. Riscontro Busta</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block"><span>Netto Reale</span><input id="f_netto_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-emerald-300 bg-white font-bold"></label>
+                <label class="block"><span>Lordo Reale</span><input id="f_lordo_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+                <label class="block"><span>INPS Reale</span><input id="f_contributi_reali" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+                <label class="block"><span>IRPEF Reale</span><input id="f_irpef_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+                <label class="block"><span>Addiz. Rata</span><input id="f_addizionali_rata" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+                <label class="block"><span>TFR / Fondo</span><input id="f_tfr" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+              </div>
+              <label class="block"><span>Altro Netto</span><input id="f_altro_netto" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold"></label>
+            </div>
+          </div>
+
+          <div id="formLivePreview" class="rounded-2xl bg-slate-900 text-white p-4 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btnDeleteRecord" type="button" onclick="deleteEditingRecord()" class="hidden px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">Elimina Mese</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white">Annulla</button>
+          <button type="button" onclick="saveFormRecord()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Salva Mese</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="confirmTitle" class="font-bold text-base text-slate-900">Conferma</h3>
+      <p id="confirmMsg" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200">Annulla</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl hidden">Sincronizzato da Supabase!</div>
+
+  <script>
+    // =========================================================================
+    // 1. DATI PRECARICATI (68 BUSTE PAGA 2021-2026) & REGOLE FISCALI DEFAULT
+    // =========================================================================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const MONTHS_ORDER = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+
+    const INITIAL_RECORDS = [];
+
+    function makeYearRule(brackets) {
+      return {
+        brackets,
+        inpsRate: 9.49,
+        inpsExtraOn: false,
+        inpsExtraLimit: 55448,
+        detOn: true,
+        detS1: 15000, detImp1: 1955,
+        detS2: 28000, detBase2: 1910, detVar2: 1190,
+        detS3: 50000,
+        addizMode: 'reali', // 'reali' | 'stima'
+        regPct: 1.73,
+        comPct: 0.80
+      };
+    }
+
+    const DEFAULT_TAX_RULES = {
+      2021: makeYearRule([
+        { from: 0, to: 15000, rate: 23 },
+        { from: 15000, to: 28000, rate: 27 },
+        { from: 28000, to: 55000, rate: 38 },
+        { from: 55000, to: 75000, rate: 41 },
+        { from: 75000, to: null, rate: 43 }
+      ]),
+      2022: makeYearRule([
+        { from: 0, to: 15000, rate: 23 },
+        { from: 15000, to: 28000, rate: 25 },
+        { from: 28000, to: 50000, rate: 35 },
+        { from: 50000, to: null, rate: 43 }
+      ]),
+      2023: makeYearRule([
+        { from: 0, to: 15000, rate: 23 },
+        { from: 15000, to: 28000, rate: 25 },
+        { from: 28000, to: 50000, rate: 35 },
+        { from: 50000, to: null, rate: 43 }
+      ]),
+      2024: makeYearRule([
+        { from: 0, to: 28000, rate: 23 },
+        { from: 28000, to: 50000, rate: 35 },
+        { from: 50000, to: null, rate: 43 }
+      ]),
+      2025: makeYearRule([
+        { from: 0, to: 28000, rate: 23 },
+        { from: 28000, to: 50000, rate: 35 },
+        { from: 50000, to: null, rate: 43 }
+      ]),
+      2026: makeYearRule([
+        { from: 0, to: 28000, rate: 23 },
+        { from: 28000, to: 50000, rate: 33 },
+        { from: 50000, to: null, rate: 43 }
+      ])
+    };
+
+    const DEFAULT_SAVINGS = [
+      { id: 1, periodo: '2021-2023', desc: 'Risparmi accumulati periodo NEXT', entrate: 46600, uscite: 9000 },
+      { id: 2, periodo: '2024', desc: 'Risparmio netto anno 2024', entrate: 22200, uscite: 0 },
+      { id: 3, periodo: '2025', desc: 'Risparmio anno 2025', entrate: 22902.18, uscite: 2900 }
+    ];
+
+    const DEFAULT_SIM = {
+      giorni: 5, forfaitGiorno: 110, esenteForfait: 46.48,
+      mistoGiorno: 55, esenteMisto: 30.99, vittoGiorno: 45,
+      hotelNotte: 90, oreViaggio: 6, tariffaViaggio: 18,
+      manualTaxPct: 43, useRealMarginal: true
+    };
+
+    const DEFAULT_GLOBAL = {
+      alert1: 50000, alert2: 55000, divGiorni: 21, divOre: 173,
+      companies: ['NEXT', 'LEONARDO']
+    };
+
+    const STORAGE_KEY = 'stipmanager_pro_autonomia_v3';
+
+    // =========================================================================
+    // 2. STATO APPLICATIVO & MODALITÀ PC AZIENDALE
+    // =========================================================================
+    let workPcMode = false;
+    let autoLockMinutes = 0;
+    let autoLockTimer = null;
+    let sbSession = null; // { access_token, user_id }
+    let activeTab = 'stipendio';
+    let selectedYear = 2026;
+    let rulesSelectedYear = 2026;
+    let monthlyMode = 'prorata';
+    let excelEditMode = { stipendio: false, trasferta: false };
+    let editingRecordId = null;
+    let pendingExcelRows = null;
+    let confirmCallback = null;
+    const charts = {};
+
+    function createDefaultState() {
+      return {
+        schemaVersion: 3,
+        records: INITIAL_RECORDS.map((r, i) => ({ id: i + 1, ...r })),
+        taxRulesByYear: structuredClone(DEFAULT_TAX_RULES),
+        savings: structuredClone(DEFAULT_SAVINGS),
+        sim: structuredClone(DEFAULT_SIM),
+        global: structuredClone(DEFAULT_GLOBAL)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.records)) {
+            return {
+              schemaVersion: 3,
+              records: parsed.records,
+              taxRulesByYear: { ...structuredClone(DEFAULT_TAX_RULES), ...(parsed.taxRulesByYear || {}) },
+              savings: Array.isArray(parsed.savings) ? parsed.savings : structuredClone(DEFAULT_SAVINGS),
+              sim: { ...DEFAULT_SIM, ...(parsed.sim || {}) },
+              global: { ...DEFAULT_GLOBAL, ...(parsed.global || {}) }
+            };
+          }
+        }
+      } catch (e) { console.error(e); }
+      return createDefaultState();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      if (workPcMode) return; // Zero Tracce: mai scrivere in localStorage
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+    }
+
+    const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+    const fmtEuro = (v) => '€ ' + (Number(v) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPct = (v) => (Number(v) || 0).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+
+    function getSortedYears() {
+      const ys = [...new Set([
+        ...state.records.map(r => Number(r.anno)),
+        ...Object.keys(state.taxRulesByYear).map(Number)
+      ])].filter(Boolean).sort((a, b) => b - a);
+      return ys.length ? ys : [2026];
+    }
+
+    function getRuleForYear(year) {
+      const y = Number(year);
+      if (state.taxRulesByYear[y]) return state.taxRulesByYear[y];
+      const avail = Object.keys(state.taxRulesByYear).map(Number).sort((a, b) => b - a);
+      return state.taxRulesByYear[avail[0]] || DEFAULT_TAX_RULES[2026];
+    }
+
+    function sortRecords(list) {
+      return [...list].sort((a, b) => {
+        if (a.anno !== b.anno) return a.anno - b.anno;
+        return MONTHS_ORDER.indexOf(a.mese.toLowerCase()) - MONTHS_ORDER.indexOf(b.mese.toLowerCase());
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+    }
+
+    // =========================================================================
+    // 3. MOTORE FISCALE DINAMICO ANNO PER ANNO (2 STADI PROGRESSIVI)
+    // =========================================================================
+    function calcInpsProgressive(startLordo, addLordo, rule) {
+      const baseRate = num(rule.inpsRate) / 100;
+      const baseInps = Math.max(0, addLordo) * baseRate;
+      if (!rule.inpsExtraOn) return baseInps;
+      const lim = num(rule.inpsExtraLimit);
+      const s = Math.max(0, startLordo);
+      const e = s + Math.max(0, addLordo);
+      const extraBase = Math.max(0, e - Math.max(s, lim));
+      return baseInps + extraBase * 0.01;
+    }
+
+    function calcIrpefDynamic(R, rule) {
+      const val = Math.max(0, R);
+      const sorted = [...(rule.brackets || [])].sort((a, b) => num(a.from) - num(b.from));
+      let tax = 0;
+      for (const b of sorted) {
+        const lo = num(b.from);
+        const hi = (b.to === null || b.to === '' || b.to === undefined) ? Infinity : num(b.to);
+        if (val > lo) {
+          const slice = Math.min(val, hi) - lo;
+          if (slice > 0) tax += slice * (num(b.rate) / 100);
+        }
+      }
+      return tax;
+    }
+
+    function getBracketBreakdown(startR, endR, rule) {
+      const s = Math.max(0, startR);
+      const e = Math.max(s, endR);
+      const sorted = [...(rule.brackets || [])].sort((a, b) => num(a.from) - num(b.from));
+      return sorted.map(b => {
+        const lo = num(b.from);
+        const hi = (b.to === null || b.to === '' || b.to === undefined) ? Infinity : num(b.to);
+        const quota = Math.max(0, Math.min(e, hi) - Math.max(s, lo));
+        return {
+          label: hi === Infinity ? `> ${lo.toLocaleString('it-IT')} €` : `${lo.toLocaleString('it-IT')}–${hi.toLocaleString('it-IT')} €`,
+          rate: num(b.rate),
+          quota,
+          tax: quota * (num(b.rate) / 100)
+        };
+      });
+    }
+
+    function bracketRateAt(R, rule) {
+      const val = Math.max(0, R);
+      const sorted = [...(rule.brackets || [])].sort((a, b) => num(a.from) - num(b.from));
+      let r = sorted[0] ? num(sorted[0].rate) : 23;
+      for (const b of sorted) {
+        if (val >= num(b.from)) r = num(b.rate);
+      }
+      return r;
+    }
+
+    function calcDetrazioneArt13(imp, mesi, rule) {
+      if (!rule.detOn || imp <= 0) return 0;
+      const s1 = num(rule.detS1), imp1 = num(rule.detImp1);
+      const s2 = num(rule.detS2), base2 = num(rule.detBase2), var2 = num(rule.detVar2);
+      const s3 = num(rule.detS3);
+      let d = 0;
+      if (imp <= s1) d = imp1;
+      else if (imp <= s2 && s2 > s1) d = base2 + var2 * ((s2 - imp) / (s2 - s1));
+      else if (imp <= s3 && s3 > s2) d = base2 * ((s3 - imp) / (s3 - s2));
+      else d = 0;
+      return Math.max(0, d * (Math.min(12, Math.max(1, mesi)) / 12));
+    }
+
+    function computeYearModel(year, customRecords = null) {
+      const rule = getRuleForYear(year);
+      const rows = sortRecords((customRecords || state.records).filter(r => Number(r.anno) === Number(year)));
+      const mesi = rows.length;
+      const aziende = [...new Set(rows.map(r => r.azienda))].join(' / ') || '—';
+
+      // --- STAGE 1: STIPENDIO (RAL) ---
+      const base = rows.reduce((s, r) => s + num(r.stipendio_base), 0);
+      const tred = rows.reduce((s, r) => s + num(r.tredicesima), 0);
+      const stra = rows.reduce((s, r) => s + num(r.straordinari), 0);
+      const bonus = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
+      const lordoStip = base + tred + stra + bonus;
+      const inpsStip = calcInpsProgressive(0, lordoStip, rule);
+      const R_stip = Math.max(0, lordoStip - inpsStip);
+      const irpefLordaStip = calcIrpefDynamic(R_stip, rule);
+      const detStip = calcDetrazioneArt13(R_stip, mesi, rule);
+      const irpefNettaStip = Math.max(0, irpefLordaStip - detStip);
+      const scaglioneStip = bracketRateAt(R_stip, rule);
+      const stipBreakdown = getBracketBreakdown(0, R_stip, rule);
+
+      // --- STAGE 2: TRASFERTA & ORE VIAGGIO (parte da R_stip!) ---
+      const trasfTass = rows.reduce((s, r) => s + num(r.trasferta_tassata), 0);
+      const oreViaggio = rows.reduce((s, r) => s + num(r.ore_viaggio), 0);
+      const lordoTrasfTass = trasfTass + oreViaggio;
+      const trasfEsente = rows.reduce((s, r) => s + num(r.trasferta_esentasse), 0);
+      const rimborso = rows.reduce((s, r) => s + num(r.rimborso), 0);
+      const inpsTrasf = calcInpsProgressive(lordoStip, lordoTrasfTass, rule);
+      const R_trasf = Math.max(0, lordoTrasfTass - inpsTrasf);
+      const R_tot = R_stip + R_trasf;
+
+      const irpefLordaTot = calcIrpefDynamic(R_tot, rule);
+      const detTot = calcDetrazioneArt13(R_tot, mesi, rule);
+      const irpefNettaTot = Math.max(0, irpefLordaTot - detTot);
+
+      const irpefLordaMarg = Math.max(0, irpefLordaTot - irpefLordaStip);
+      const perditaDetrazione = Math.max(0, detStip - detTot);
+      const irpefNettaMarg = Math.max(0, irpefNettaTot - irpefNettaStip);
+      const scaglioneFinale = bracketRateAt(R_tot, rule);
+      const trasfBreakdown = getBracketBreakdown(R_stip, R_tot, rule);
+
+      // Addizionali (Reali da busta oppure % stimata)
+      const addizRealiTot = rows.reduce((s, r) => s + num(r.addizionali_rata), 0);
+      const addizPct = (num(rule.regPct) + num(rule.comPct)) / 100;
+      let addizStip = 0, addizTrasf = 0;
+      if (rule.addizMode === 'stima') {
+        addizStip = R_stip * addizPct;
+        addizTrasf = R_trasf * addizPct;
+      } else {
+        const wStip = R_tot > 0 ? R_stip / R_tot : 1;
+        addizStip = addizRealiTot * wStip;
+        addizTrasf = addizRealiTot * (1 - wStip);
+      }
+
+      const trattStip = inpsStip + irpefNettaStip + addizStip;
+      const nettoStip = lordoStip - trattStip;
+      const pctTasseStip = lordoStip > 0 ? (trattStip / lordoStip) * 100 : 0;
+
+      const trattTrasf = inpsTrasf + irpefNettaMarg + addizTrasf;
+      const nettoTrasfTass = lordoTrasfTass - trattTrasf;
+      const nettoTotTrasf = nettoTrasfTass + trasfEsente + rimborso;
+      const aliqMargTrasf = lordoTrasfTass > 0 ? (trattTrasf / lordoTrasfTass) * 100 : 0;
+
+      // --- STAGE 3: COMPLETO (LORDO TOTALE = SOLO TASSABILE, MAI ESENTASSE!) ---
+      const altroNetto = rows.reduce((s, r) => s + num(r.altro_netto), 0);
+      const tfrTot = rows.reduce((s, r) => s + num(r.tfr), 0);
+      const lordoTotale = lordoStip + lordoTrasfTass;
+      const inpsTot = inpsStip + inpsTrasf;
+      const irpefTot = irpefNettaStip + irpefNettaMarg;
+      const addizTot = addizStip + addizTrasf;
+      const trattTotStim = inpsTot + irpefTot + addizTot;
+      const nettoTotStim = nettoStip + nettoTotTrasf + altroNetto;
+      const inpsPct = lordoTotale > 0 ? (inpsTot / lordoTotale) * 100 : 0;
+      const irpefPct = R_tot > 0 ? (irpefTot / R_tot) * 100 : 0;
+      const totTrattPct = lordoTotale > 0 ? (trattTotStim / lordoTotale) * 100 : 0;
+      const nettoReale = rows.reduce((s, r) => s + num(r.netto_reale), 0);
+
+      // --- MENSILE ---
+      let cumRStip = 0, cumRTrasf = 0;
+      const monthly = rows.map(r => {
+        const mLordoStip = num(r.stipendio_base) + num(r.tredicesima) + num(r.straordinari) + num(r.bonus_altro);
+        const mInpsStip = lordoStip > 0 ? inpsStip * (mLordoStip / lordoStip) : 0;
+        const mRStip = Math.max(0, mLordoStip - mInpsStip);
+
+        const mLordoTrasf = num(r.trasferta_tassata) + num(r.ore_viaggio);
+        const mInpsTrasf = lordoTrasfTass > 0 ? inpsTrasf * (mLordoTrasf / lordoTrasfTass) : 0;
+        const mRTrasf = Math.max(0, mLordoTrasf - mInpsTrasf);
+
+        let mIrpefStip = 0, mIrpefTrasf = 0;
+        if (monthlyMode === 'prorata') {
+          mIrpefStip = R_stip > 0 ? irpefNettaStip * (mRStip / R_stip) : 0;
+          mIrpefTrasf = R_trasf > 0 ? irpefNettaMarg * (mRTrasf / R_trasf) : 0;
+        } else {
+          const p1 = cumRStip; cumRStip += mRStip;
+          mIrpefStip = Math.max(0, (calcIrpefDynamic(cumRStip, rule) - calcDetrazioneArt13(cumRStip, mesi, rule)) - (calcIrpefDynamic(p1, rule) - calcDetrazioneArt13(p1, mesi, rule)));
+          const t1 = R_stip + cumRTrasf; cumRTrasf += mRTrasf; const t2 = R_stip + cumRTrasf;
+          mIrpefTrasf = Math.max(0, (calcIrpefDynamic(t2, rule) - calcDetrazioneArt13(t2, mesi, rule)) - (calcIrpefDynamic(t1, rule) - calcDetrazioneArt13(t1, mesi, rule)));
+        }
+
+        const mAddizStip = R_stip > 0 ? addizStip * (mRStip / R_stip) : 0;
+        const mAddizTrasf = R_trasf > 0 ? addizTrasf * (mRTrasf / R_trasf) : 0;
+        const mTrattStip = mInpsStip + mIrpefStip + mAddizStip;
+        const mNettoStip = mLordoStip - mTrattStip;
+
+        const mTrattTrasf = mInpsTrasf + mIrpefTrasf + mAddizTrasf;
+        const mNettoTrasfTass = mLordoTrasf - mTrattTrasf;
+        const mNettoTotTrasf = mNettoTrasfTass + num(r.trasferta_esentasse) + num(r.rimborso);
+
+        const mLordoTot = mLordoStip + mLordoTrasf;
+        const mInpsTot = mInpsStip + mInpsTrasf;
+        const mIrpefTot = mIrpefStip + mIrpefTrasf;
+        const mTrattTot = mTrattStip + mTrattTrasf;
+        const mNettoTotStim = mNettoStip + mNettoTotTrasf + num(r.altro_netto);
+        const mRTot = mRStip + mRTrasf;
+
+        return {
+          raw: r,
+          mLordoStip, mInpsStip, mRStip, mIrpefStip, mAddizStip, mTrattStip, mNettoStip,
+          mLordoTrasf, mInpsTrasf, mRTrasf, mIrpefTrasf, mAddizTrasf, mTrattTrasf, mNettoTrasfTass, mNettoTotTrasf,
+          mLordoTot, mInpsPct: mLordoTot > 0 ? (mInpsTot / mLordoTot) * 100 : 0,
+          mIrpefPct: mRTot > 0 ? (mIrpefTot / mRTot) * 100 : 0,
+          mTotTrattPct: mLordoTot > 0 ? (mTrattTot / mLordoTot) * 100 : 0,
+          mTrattTot, mNettoTotStim
+        };
+      });
+
+      return {
+        year, rule, mesi, aziende,
+        base, tred, stra, bonus, lordoStip, inpsStip, R_stip, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
+        trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_tot,
+        irpefLordaMarg, perditaDetrazione, irpefNettaMarg, addizTrasf, trattTrasf, nettoTrasfTass, nettoTotTrasf, aliqMargTrasf, scaglioneFinale, trasfBreakdown,
+        altroNetto, tfrTot, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
+        monthly
+      };
+    }
+
+    // =========================================================================
+    // 4. NAVIGAZIONE & RENDER GLOBALE
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['stipendio','trasferta','completo','simulatore','regole','privacy'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+          active ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+      renderAll();
+    }
+
+    function selectYear(y) { selectedYear = Number(y); renderAll(); }
+    function setMonthlyMode(m) { monthlyMode = m; renderAll(); }
+
+    function toggleExcelEdit(section) {
+      excelEditMode[section] = !excelEditMode[section];
+      renderAll();
+      showToast(excelEditMode[section] ? 'Modalità Griglia Excel ATTIVA: modifica direttamente le celle' : 'Modalità Griglia Excel disattivata');
+    }
+
+    function inlineUpdateCell(recordId, field, value) {
+      const rec = state.records.find(r => r.id === recordId);
+      if (!rec) return;
+      rec[field] = num(value);
+      saveState();
+      renderAll();
+    }
+
+    function renderYearPills(containerId) {
+      const years = getSortedYears();
+      if (!years.includes(selectedYear)) selectedYear = years[0];
+      document.getElementById(containerId).innerHTML = years.map(y => `
+        <button onclick="selectYear(${y})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          selectedYear === y ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${y}</button>
+      `).join('');
+    }
+
+    function renderAll() {
+      const r = getRuleForYear(selectedYear);
+      const ratesStr = r.brackets.map(b => b.rate + '%').join('/');
+      document.getElementById('headerRulePill').innerHTML = `
+        <span class="font-bold text-indigo-600">Regole ${selectedYear}:</span>
+        <span>IRPEF ${ratesStr}</span> · <span>INPS ${r.inpsRate}%</span> · <span>Addiz: ${r.addizMode === 'reali' ? 'Reali' : (r.regPct + r.comPct).toFixed(2) + '%'}</span>
+      `;
+      document.querySelectorAll('.lbl-year').forEach(el => el.textContent = selectedYear);
+      document.querySelectorAll('.mmode-btn').forEach(btn => {
+        const active = btn.dataset.mmode === monthlyMode;
+        btn.className = `mmode-btn px-2.5 py-1 rounded-lg ${active ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500'}`;
+      });
+      updateWorkPcUI();
+
+      if (activeTab === 'stipendio') renderStipendioPage();
+      else if (activeTab === 'trasferta') renderTrasfertaPage();
+      else if (activeTab === 'completo') renderCompletoPage();
+      else if (activeTab === 'simulatore') renderSimulatorePage();
+      else if (activeTab === 'regole') renderRegolePage();
+      else if (activeTab === 'privacy') renderPrivacyPage();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: STIPENDIO (RAL)
+    // =========================================================================
+    function renderStipendioPage() {
+      renderYearPills('yearPills-stipendio');
+      const m = computeYearModel(selectedYear);
+      const isEx = excelEditMode.stipendio;
+      const btnEx = document.getElementById('btnExcel-stipendio');
+      btnEx.textContent = isEx ? '✓ Fine Modifica Griglia Excel' : '✏️ Modifica Griglia Excel';
+      btnEx.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+        isEx ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+      }`;
+
+      document.getElementById('kpi-stipendio').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Lordo Stipendio RAL (${selectedYear})</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoStip)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Base+13ª: ${fmtEuro(m.base + m.tred)} · Str: ${fmtEuro(m.stra)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.R_stip)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Partenza esatta per Tab 2 Trasferta</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Trattenute Solo Stipendio</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtEuro(m.trattStip)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Aliq. eff.: ${fmtPct(m.pctTasseStip)} · IRPEF: ${fmtEuro(m.irpefNettaStip)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Netto Stimato RAL</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.nettoStip)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Media mese: ${fmtEuro(m.mesi ? m.nettoStip / m.mesi : 0)} (${m.mesi}m)</div>
+        </div>
+      `;
+
+      const maxScale = Math.max(state.global.alert2 + 10000, m.R_stip * 1.15);
+      const pStip = Math.min(100, (m.R_stip / maxScale) * 100);
+      const markers = m.rule.brackets.filter(b => b.to).map(b => {
+        const pct = Math.min(98, (num(b.to) / maxScale) * 100);
+        return `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-500" style="left:${pct}%" title="Soglia ${b.to} €"></div>`;
+      }).join('');
+
+      document.getElementById('irpefBar-stipendio').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-slate-900">Scaglioni IRPEF Raggiunti (Solo Stipendio ${selectedYear})</h3>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Detrazione Art. 13: ${fmtEuro(m.detStip)}</span>
+        </div>
+        <div class="relative h-5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${pStip}%"></div>
+          ${markers}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs tabular-nums">
+          ${m.stipBreakdown.map(b => `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[10px] text-slate-500">${b.label} (${b.rate}%)</div>
+              <div class="font-bold text-slate-800">${fmtEuro(b.quota)}</div>
+              <div class="text-[11px] text-rose-600">IRPEF: ${fmtEuro(b.tax)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('annualTable-stipendio').innerHTML = getSortedYears().map(y => {
+        const ym = computeYearModel(y);
+        return `
+          <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
+            <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.base)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.tred)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.stra)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.bonus)}</td>
+            <td class="px-3 py-2.5 text-right font-semibold">${fmtEuro(ym.lordoStip)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.inpsStip)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.R_stip)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.irpefNettaStip)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.addizStip)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">${fmtEuro(ym.trattStip)}</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">${ym.scaglioneStip}%</span></td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${fmtEuro(ym.nettoStip)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyTable-stipendio').innerHTML = m.monthly.map(x => {
+        const cell = (field, val) => isEx
+          ? `<input type="number" step="0.01" value="${val}" onchange="inlineUpdateCell(${x.raw.id}, '${field}', this.value)" class="excel-cell" />`
+          : fmtEuro(val);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
+            <td class="px-3 py-2 text-right">${cell('stipendio_base', x.raw.stipendio_base)}</td>
+            <td class="px-3 py-2 text-right">${cell('tredicesima', x.raw.tredicesima)}</td>
+            <td class="px-3 py-2 text-right">${cell('straordinari', x.raw.straordinari)}</td>
+            <td class="px-3 py-2 text-right">${cell('bonus_altro', x.raw.bonus_altro)}</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoStip)}</td>
+            <td class="px-3 py-2 text-right">${fmtEuro(x.mInpsStip)}</td>
+            <td class="px-3 py-2 text-right text-indigo-700">${fmtEuro(x.mRStip)}</td>
+            <td class="px-3 py-2 text-right">${fmtEuro(x.mIrpefStip)}</td>
+            <td class="px-3 py-2 text-right">${fmtEuro(x.mAddizStip)}</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">${fmtEuro(x.mNettoStip)}</td>
+            <td class="px-3 py-2 text-right space-x-1">
+              <button onclick="openEditRecord(${x.raw.id})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button>
+              <button onclick="confirmDeleteRecord(${x.raw.id})" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyFoot-stipendio').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5">TOTALE (${m.mesi}m)</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.base)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.tred)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.stra)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.bonus)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoStip)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.inpsStip)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.R_stip)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.irpefNettaStip)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.addizStip)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoStip)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 6. TAB 2: TRASFERTA & VIAGGIO (SCAGLIONE MARGINALE)
+    // =========================================================================
+    function renderTrasfertaPage() {
+      renderYearPills('yearPills-trasferta');
+      const m = computeYearModel(selectedYear);
+      const isEx = excelEditMode.trasferta;
+      const btnEx = document.getElementById('btnExcel-trasferta');
+      btnEx.textContent = isEx ? '✓ Fine Modifica Griglia Excel' : '✏️ Modifica Griglia Excel';
+      btnEx.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+        isEx ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+      }`;
+
+      const maxScale = Math.max(state.global.alert2 + 10000, m.R_tot * 1.1);
+      const wStip = Math.min(100, (m.R_stip / maxScale) * 100);
+      const wTrasf = Math.min(100 - wStip, (m.R_trasf / maxScale) * 100);
+      const markers = m.rule.brackets.filter(b => b.to).map(b => {
+        const pct = Math.min(98, (num(b.to) / maxScale) * 100);
+        return `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-slate-800" style="left:${pct}%" title="Soglia ${b.to} €"></div>`;
+      }).join('');
+
+      document.getElementById('continuityBanner-trasferta').innerHTML = `
+        <div class="text-xs sm:text-sm text-slate-700 flex flex-wrap items-center gap-2 tabular-nums">
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Continuità Scaglioni ${selectedYear}</span>
+          <span>Base RAL: <strong class="text-indigo-700">${fmtEuro(m.R_stip)}</strong> (${m.scaglioneStip}%)</span>
+          <span>→</span>
+          <span>+ Trasf. &amp; Viaggio: <strong class="text-amber-600">+${fmtEuro(m.R_trasf)}</strong></span>
+          <span>→</span>
+          <span>Totale: <strong class="text-slate-900">${fmtEuro(m.R_tot)}</strong> (${m.scaglioneFinale}%)</span>
+        </div>
+        <div class="relative h-6 bg-slate-100 rounded-full overflow-hidden flex">
+          <div class="h-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white px-2 truncate" style="width:${wStip}%">RAL</div>
+          <div class="h-full bg-amber-500 flex items-center justify-center text-[10px] font-bold text-white px-2 truncate" style="width:${wTrasf}%">Trasferta</div>
+          ${markers}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs tabular-nums">
+          ${m.trasfBreakdown.map(b => `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[10px] text-slate-500">${b.label} (${b.rate}%)</div>
+              <div class="font-bold text-slate-800">${fmtEuro(b.quota)}</div>
+              <div class="text-[11px] text-rose-600">IRPEF: ${fmtEuro(b.tax)}</div>
+            </div>
+          `).join('')}
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5">
+            <div class="text-[10px] text-amber-800">Perdita Detr. Art. 13</div>
+            <div class="font-bold text-rose-600">${fmtEuro(m.perditaDetrazione)}</div>
+            <div class="text-[10px] text-slate-500">INPS: ${fmtEuro(m.inpsTrasf)}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kpi-trasferta').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Lordo Tassabile Trasf. + Viaggio</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoTrasfTass)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Trasf: ${fmtEuro(m.trasfTass)} · Viag: ${fmtEuro(m.oreViaggio)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Trattenute Marginali Totali</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtEuro(m.trattTrasf)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Aliquota marginale: <strong>${fmtPct(m.aliqMargTrasf)}</strong></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Esentasse + Rimborsi (0% tasse)</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Esent: ${fmtEuro(m.trasfEsente)} · Rimb: ${fmtEuro(m.rimborso)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Netto Totale Trasferta</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-1 text-amber-600">${fmtEuro(m.nettoTotTrasf)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Tassata Netta: ${fmtEuro(m.nettoTrasfTass)}</div>
+        </div>
+      `;
+
+      document.getElementById('annualTable-trasferta').innerHTML = getSortedYears().map(y => {
+        const ym = computeYearModel(y);
+        return `
+          <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-amber-50/70' : 'hover:bg-slate-50'} cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtEuro(ym.R_stip)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.trasfTass)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.oreViaggio)}</td>
+            <td class="px-3 py-2.5 text-right font-semibold">${fmtEuro(ym.lordoTrasfTass)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.inpsTrasf)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(ym.irpefLordaMarg)}</td>
+            <td class="px-3 py-2.5 text-right text-amber-700">${fmtEuro(ym.perditaDetrazione)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.addizTrasf)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtEuro(ym.trattTrasf)}</td>
+            <td class="px-3 py-2.5 text-right font-bold">${fmtPct(ym.aliqMargTrasf)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.rimborso)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-amber-700">${fmtEuro(ym.nettoTotTrasf)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyTable-trasferta').innerHTML = m.monthly.map(x => {
+        const cell = (field, val) => isEx
+          ? `<input type="number" step="0.01" value="${val}" onchange="inlineUpdateCell(${x.raw.id}, '${field}', this.value)" class="excel-cell" />`
+          : fmtEuro(val);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
+            <td class="px-3 py-2 text-right">${cell('trasferta_tassata', x.raw.trasferta_tassata)}</td>
+            <td class="px-3 py-2 text-right">${cell('ore_viaggio', x.raw.ore_viaggio)}</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoTrasf)}</td>
+            <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtEuro(x.mTrattTrasf)}</td>
+            <td class="px-3 py-2 text-right">${fmtEuro(x.mNettoTrasfTass)}</td>
+            <td class="px-3 py-2 text-right text-emerald-600">${cell('trasferta_esentasse', x.raw.trasferta_esentasse)}</td>
+            <td class="px-3 py-2 text-right">${cell('rimborso', x.raw.rimborso)}</td>
+            <td class="px-3 py-2 text-right font-bold text-amber-700">${fmtEuro(x.mNettoTotTrasf)}</td>
+            <td class="px-3 py-2 text-right"><button onclick="openEditRecord(${x.raw.id})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-600 hover:text-white font-semibold">Modifica</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyFoot-trasferta').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5">TOTALE (${m.mesi}m)</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.trasfTass)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.oreViaggio)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoTrasfTass)}</td>
+          <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(m.trattTrasf)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.nettoTrasfTass)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.rimborso)}</td>
+          <td class="px-3 py-2.5 text-right text-amber-700">${fmtEuro(m.nettoTotTrasf)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TAB 3: RIEPILOGO COMPLETO
+    // =========================================================================
+    function renderCompletoPage() {
+      renderYearPills('yearPills-completo');
+      const m = computeYearModel(selectedYear);
+      const delta = m.nettoReale - m.nettoTotStim;
+
+      document.getElementById('kpi-completo').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Lordo Totale (Tassabile)</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoTotale)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Esentasse esclusa</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Netto Stimato</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.nettoTotStim)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Stip + Trasf + Esentasse</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Netto Reale in Busta</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.nettoReale)}</div>
+          <div class="text-[11px] ${delta >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold mt-1">Δ: ${delta >= 0 ? '+' : ''}${fmtEuro(delta)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">Pressione Fiscale Tot.</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtPct(m.totTrattPct)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">INPS ${fmtPct(m.inpsPct)} · IRPEF ${fmtPct(m.irpefPct)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs text-slate-500">TFR (${selectedYear})</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1">${fmtEuro(m.tfrTot)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Esent.+Rimb: ${fmtEuro(m.trasfEsente + m.rimborso)}</div>
+        </div>
+      `;
+
+      if (charts.compMens) charts.compMens.destroy();
+      charts.compMens = new Chart(document.getElementById('chart-completo-mensile'), {
+        type: 'bar',
+        data: {
+          labels: m.monthly.map(x => x.raw.mese.slice(0,3).toUpperCase()),
+          datasets: [
+            { label: 'Netto RAL', data: m.monthly.map(x => x.mNettoStip), backgroundColor: '#4f46e5', stack: 's' },
+            { label: 'Netto Trasf. Tass.', data: m.monthly.map(x => x.mNettoTrasfTass), backgroundColor: '#f59e0b', stack: 's' },
+            { label: 'Esentasse & Rimb.', data: m.monthly.map(x => num(x.raw.trasferta_esentasse) + num(x.raw.rimborso)), backgroundColor: '#10b981', stack: 's' },
+            { label: 'Trattenute', data: m.monthly.map(x => x.mTrattTot), backgroundColor: '#f43f5e', stack: 's' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 11, font: { size: 11 } } } }, scales: { x: { grid: { display: false } } } }
+      });
+
+      const yearsAsc = getSortedYears().reverse();
+      const yModels = yearsAsc.map(y => computeYearModel(y));
+      if (charts.compTrend) charts.compTrend.destroy();
+      charts.compTrend = new Chart(document.getElementById('chart-completo-trend'), {
+        data: {
+          labels: yearsAsc.map(String),
+          datasets: [
+            { type: 'bar', label: 'Lordo Totale (Tass.)', data: yModels.map(ym => ym.lordoTotale), backgroundColor: '#cbd5e1', borderRadius: 4 },
+            { type: 'bar', label: 'Netto Reale', data: yModels.map(ym => ym.nettoReale), backgroundColor: '#10b981', borderRadius: 4 },
+            { type: 'line', label: 'Tot. Tratt. %', data: yModels.map(ym => ym.totTrattPct), yAxisID: 'y1', borderColor: '#f43f5e', borderWidth: 2.5, tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left' },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+
+      document.getElementById('annualTable-completo').innerHTML = getSortedYears().map(y => {
+        const ym = computeYearModel(y);
+        const d = ym.nettoReale - ym.nettoTotStim;
+        return `
+          <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} cursor-pointer">
+            <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
+            <td class="px-3 py-2.5 text-[11px] font-semibold">${ym.aziende}</td>
+            <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoStip)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoTrasfTass)}</td>
+            <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoTotale)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente + ym.rimborso)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(ym.trattTotStim)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtPct(ym.inpsPct)}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(ym.irpefPct)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(ym.totTrattPct)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.nettoTotStim)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${fmtEuro(ym.nettoReale)}</td>
+            <td class="px-3 py-2.5 text-right ${d >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d >= 0 ? '+' : ''}${fmtEuro(d)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyTable-completo').innerHTML = m.monthly.map(x => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
+          <td class="px-3 py-2 text-[11px] font-bold">${x.raw.azienda}</td>
+          <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoTot)}</td>
+          <td class="px-3 py-2 text-right text-emerald-600">${fmtEuro(num(x.raw.trasferta_esentasse) + num(x.raw.rimborso))}</td>
+          <td class="px-3 py-2 text-right">${fmtPct(x.mInpsPct)}</td>
+          <td class="px-3 py-2 text-right text-indigo-700">${fmtPct(x.mIrpefPct)}</td>
+          <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtPct(x.mTotTrattPct)}</td>
+          <td class="px-3 py-2 text-right font-bold text-indigo-700">${fmtEuro(x.mNettoTotStim)}</td>
+          <td class="px-3 py-2 text-right font-bold text-emerald-600">${fmtEuro(x.raw.netto_reale)}</td>
+          <td class="px-3 py-2 text-right">${fmtEuro(x.raw.tfr)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('monthlyFoot-completo').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5" colspan="2">TOTALE (${m.mesi}m)</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoTotale)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtPct(m.inpsPct)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtPct(m.irpefPct)}</td>
+          <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(m.totTrattPct)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.nettoTotStim)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoReale)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtEuro(m.tfrTot)}</td>
+        </tr>
+      `;
+
+      const dg = num(state.global.divGiorni) || 21, dh = num(state.global.divOre) || 173;
+      document.getElementById('careerDivisorInfo').textContent = `Divisori configurati in Regole Fiscali: Giornaliera /${dg} · Oraria /${dh}`;
+      const comps = [...new Set(state.records.map(r => r.azienda))];
+      document.getElementById('careerCompareGrid').innerHTML = comps.map(c => {
+        const rows = state.records.filter(r => r.azienda === c);
+        const totNet = rows.reduce((s, r) => s + num(r.netto_reale), 0);
+        const avg = rows.length ? totNet / rows.length : 0;
+        return `
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-100 text-indigo-700">${c} (${rows.length}m)</span>
+              <span class="font-extrabold text-emerald-600 tabular-nums">${fmtEuro(totNet)}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+              <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Mese</div><div class="font-bold">${fmtEuro(avg)}</div></div>
+              <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Giorno /${dg}</div><div class="font-bold">${fmtEuro(avg/dg)}</div></div>
+              <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[10px] text-slate-500">Ora /${dh}</div><div class="font-bold">${fmtEuro(avg/dh)}</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 4: SIMULATORE & RISPARMI
+    // =========================================================================
+    function updateSimParam(key, val) {
+      state.sim[key] = typeof val === 'boolean' ? val : num(val);
+      saveState();
+      renderSimulatorePage();
+    }
+
+    function renderSimulatorePage() {
+      const s = state.sim;
+      const ym = computeYearModel(selectedYear);
+      const effTaxPct = s.useRealMarginal ? (ym.aliqMargTrasf || ym.scaglioneFinale) : num(s.manualTaxPct);
+
+      document.getElementById('simUseRealMarginal').checked = !!s.useRealMarginal;
+      document.getElementById('simRealMargLbl').textContent = fmtPct(ym.aliqMargTrasf || ym.scaglioneFinale);
+      document.getElementById('sim_giorni').value = s.giorni;
+      document.getElementById('sim_forfait').value = s.forfaitGiorno;
+      document.getElementById('sim_esenteForfait').value = s.esenteForfait;
+      document.getElementById('sim_misto').value = s.mistoGiorno;
+      document.getElementById('sim_esenteMisto').value = s.esenteMisto;
+      document.getElementById('sim_taxManual').value = s.manualTaxPct;
+      document.getElementById('sim_vitto').value = s.vittoGiorno;
+      document.getElementById('sim_hotel').value = s.hotelNotte;
+      document.getElementById('sim_oreViag').value = s.oreViaggio;
+      document.getElementById('sim_tarViag').value = s.tariffaViaggio;
+
+      const g = Math.max(1, Math.min(6, num(s.giorni)));
+      const viagLordo = num(s.oreViaggio) * num(s.tariffaViaggio);
+      const viagNetto = viagLordo * (1 - effTaxPct / 100);
+
+      // Forfait
+      const fEsente = Math.min(num(s.forfaitGiorno), num(s.esenteForfait)) * g;
+      const fTass = Math.max(0, num(s.forfaitGiorno) - num(s.esenteForfait)) * g;
+      const fNetto = fEsente + fTass * (1 - effTaxPct / 100) + viagNetto;
+
+      // Misto Vitto
+      const mEsente = Math.min(num(s.mistoGiorno), num(s.esenteMisto)) * g;
+      const mTass = Math.max(0, num(s.mistoGiorno) - num(s.esenteMisto)) * g;
+      const mVitto = num(s.vittoGiorno) * g;
+      const mNetto = mEsente + mTass * (1 - effTaxPct / 100) + mVitto + viagNetto;
+
+      document.getElementById('simComparisonCards').innerHTML = `
+        <div class="rounded-2xl border ${fNetto >= mNetto ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} p-4 space-y-2 text-xs tabular-nums">
+          <div class="flex items-center justify-between"><span class="font-bold text-sm">Opzione FORFAIT (${g}g)</span><span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">Aliq. ${fmtPct(effTaxPct)}</span></div>
+          <div>Quota Esentasse: <strong>${fmtEuro(fEsente)}</strong> · Tassata: <strong>${fmtEuro(fTass)}</strong> · Viaggio Netto: <strong>${fmtEuro(viagNetto)}</strong></div>
+          <div class="text-xl font-extrabold text-emerald-700 pt-1">Netto in tasca: ${fmtEuro(fNetto)}</div>
+        </div>
+        <div class="rounded-2xl border ${mNetto > fNetto ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} p-4 space-y-2 text-xs tabular-nums">
+          <div class="flex items-center justify-between"><span class="font-bold text-sm">Opzione MISTO VITTO (${g}g)</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Vitto: ${fmtEuro(mVitto)}</span></div>
+          <div>Quota Esentasse: <strong>${fmtEuro(mEsente)}</strong> · Tassata: <strong>${fmtEuro(mTass)}</strong> · Hotel (azienda): ${fmtEuro(num(s.hotelNotte) * Math.max(0, g - 1))}</div>
+          <div class="text-xl font-extrabold text-emerald-700 pt-1">Netto + Rimborsi Vitto: ${fmtEuro(mNetto)}</div>
+        </div>
+      `;
+
+      // Risparmi
+      const totEnt = state.savings.reduce((a, x) => a + num(x.entrate), 0);
+      const totUsc = state.savings.reduce((a, x) => a + num(x.uscite), 0);
+      const saldoTot = totEnt - totUsc;
+      const totNettoStorico = state.records.reduce((a, r) => a + num(r.netto_reale), 0);
+      const saveRate = totNettoStorico > 0 ? (saldoTot / totNettoStorico) * 100 : 0;
+
+      document.getElementById('kpi-risparmi').innerHTML = `
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-xs text-slate-500">Patrimonio Risparmiato Netto</div><div class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-1">${fmtEuro(saldoTot)}</div></div>
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-xs text-slate-500">Tasso di Risparmio su Netto Storico</div><div class="text-2xl font-extrabold text-indigo-600 tabular-nums mt-1">${fmtPct(saveRate)}</div></div>
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-xs text-slate-500">Entrate / Uscite Risparmio</div><div class="text-sm font-bold tabular-nums mt-2 text-slate-800">+${fmtEuro(totEnt)} / -${fmtEuro(totUsc)}</div></div>
+      `;
+
+      document.getElementById('savingsTableBody').innerHTML = state.savings.map(x => `
+        <tr>
+          <td class="px-3 py-2"><input type="text" value="${x.periodo}" onchange="updateSaving(${x.id},'periodo',this.value)" class="w-24 px-2 py-1 rounded border border-slate-200 font-bold" /></td>
+          <td class="px-3 py-2"><input type="text" value="${x.desc}" onchange="updateSaving(${x.id},'desc',this.value)" class="w-44 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${x.entrate}" onchange="updateSaving(${x.id},'entrate',this.value)" class="excel-cell" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${x.uscite}" onchange="updateSaving(${x.id},'uscite',this.value)" class="excel-cell" /></td>
+          <td class="px-3 py-2 text-right font-bold text-emerald-700">${fmtEuro(num(x.entrate) - num(x.uscite))}</td>
+          <td class="px-2 py-2 text-right"><button onclick="deleteSaving(${x.id})" class="text-rose-600 font-bold px-1.5">✕</button></td>
+        </tr>
+      `).join('');
+
+      let cum = 0;
+      const cumData = state.savings.map(x => { cum += (num(x.entrate) - num(x.uscite)); return cum; });
+      if (charts.risp) charts.risp.destroy();
+      charts.risp = new Chart(document.getElementById('chart-risparmi'), {
+        type: 'line',
+        data: {
+          labels: state.savings.map(x => x.periodo),
+          datasets: [{ label: 'Patrimonio Cumulativo (€)', data: cumData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function addSavingRow() {
+      const id = state.savings.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      state.savings.push({ id, periodo: String(selectedYear), desc: 'Nuovo risparmio', entrate: 0, uscite: 0 });
+      saveState(); renderSimulatorePage();
+    }
+    function updateSaving(id, field, val) {
+      const item = state.savings.find(x => x.id === id);
+      if (!item) return;
+      item[field] = (field === 'entrate' || field === 'uscite') ? num(val) : val;
+      saveState(); renderSimulatorePage();
+    }
+    function deleteSaving(id) {
+      state.savings = state.savings.filter(x => x.id !== id);
+      saveState(); renderSimulatorePage();
+    }
+
+    // =========================================================================
+    // 9. TAB 5: REGOLE FISCALI & AUTONOMIA
+    // =========================================================================
+    function renderRegolePage() {
+      const years = getSortedYears();
+      if (!state.taxRulesByYear[rulesSelectedYear]) rulesSelectedYear = years[0];
+      const rule = getRuleForYear(rulesSelectedYear);
+      document.getElementById('lblRulesYear').textContent = rulesSelectedYear;
+
+      document.getElementById('rulesYearPills').innerHTML = years.map(y => `
+        <button onclick="rulesSelectedYear=${y};renderRegolePage()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${
+          rulesSelectedYear === y ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${y}</button>
+      `).join('');
+
+      document.getElementById('bracketsTableBody').innerHTML = rule.brackets.map((b, i) => `
+        <tr>
+          <td class="px-4 py-2"><input type="number" value="${b.from}" onchange="updateBracket(${i},'from',this.value)" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold tabular-nums" /></td>
+          <td class="px-4 py-2"><input type="number" placeholder="Infinito" value="${b.to ?? ''}" onchange="updateBracket(${i},'to',this.value)" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold tabular-nums" /></td>
+          <td class="px-4 py-2"><input type="number" step="0.5" value="${b.rate}" onchange="updateBracket(${i},'rate',this.value)" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold tabular-nums" /> %</td>
+          <td class="px-4 py-2 text-right"><button onclick="deleteBracket(${i})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">Elimina</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('r_inpsRate').value = rule.inpsRate;
+      document.getElementById('r_inpsExtraOn').checked = !!rule.inpsExtraOn;
+      document.getElementById('r_inpsExtraLimit').value = rule.inpsExtraLimit;
+      document.getElementById('r_detOn').checked = !!rule.detOn;
+      document.getElementById('r_detS1').value = rule.detS1;
+      document.getElementById('r_detImp1').value = rule.detImp1;
+      document.getElementById('r_detS2').value = rule.detS2;
+      document.getElementById('r_detBase2').value = rule.detBase2;
+      document.getElementById('r_detVar2').value = rule.detVar2;
+      document.getElementById('r_detS3').value = rule.detS3;
+      document.getElementById('r_addizMode').value = rule.addizMode;
+      document.getElementById('r_regPct').value = rule.regPct;
+      document.getElementById('r_comPct').value = rule.comPct;
+
+      document.getElementById('g_alert1').value = state.global.alert1;
+      document.getElementById('g_alert2').value = state.global.alert2;
+      document.getElementById('g_divGiorni').value = state.global.divGiorni;
+      document.getElementById('g_divOre').value = state.global.divOre;
+
+      document.getElementById('companiesChips').innerHTML = state.global.companies.map(c => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
+          ${c}
+          <button onclick="removeCompany('${c}')" class="text-indigo-400 hover:text-rose-600">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function updateBracket(idx, field, val) {
+      const rule = state.taxRulesByYear[rulesSelectedYear];
+      rule.brackets[idx][field] = (field === 'to' && val === '') ? null : num(val);
+      saveState(); renderAll();
+    }
+    function addBracketRow() {
+      const rule = state.taxRulesByYear[rulesSelectedYear];
+      const last = rule.brackets[rule.brackets.length - 1];
+      rule.brackets.push({ from: last && last.to ? last.to : 50000, to: null, rate: 43 });
+      saveState(); renderRegolePage();
+    }
+    function deleteBracket(idx) {
+      const rule = state.taxRulesByYear[rulesSelectedYear];
+      if (rule.brackets.length <= 1) return showToast('Deve restare almeno uno scaglione');
+      rule.brackets.splice(idx, 1);
+      saveState(); renderAll();
+    }
+    function applyYearBracketPreset(preset) {
+      state.taxRulesByYear[rulesSelectedYear].brackets = preset === '2026'
+        ? [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 33 }, { from: 50000, to: null, rate: 43 }]
+        : [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 35 }, { from: 50000, to: null, rate: 43 }];
+      saveState(); renderAll(); showToast(`Preset ${preset} applicato all'anno ${rulesSelectedYear}`);
+    }
+    function updateCurrentYearRule(key, val) {
+      state.taxRulesByYear[rulesSelectedYear][key] = (typeof val === 'boolean' || key === 'addizMode') ? val : num(val);
+      saveState(); renderAll();
+    }
+    function addNewFiscalYear() {
+      const maxY = Math.max(...getSortedYears());
+      const nextY = maxY + 1;
+      state.taxRulesByYear[nextY] = structuredClone(getRuleForYear(maxY));
+      rulesSelectedYear = nextY;
+      saveState(); renderAll(); showToast(`Anno fiscale ${nextY} aggiunto!`);
+    }
+    function cloneFromPrevYear() {
+      const prev = getRuleForYear(rulesSelectedYear - 1);
+      state.taxRulesByYear[rulesSelectedYear] = structuredClone(prev);
+      saveState(); renderAll(); showToast(`Regole clonate dal ${rulesSelectedYear - 1}`);
+    }
+    function updateGlobalSetting(key, val) {
+      state.global[key] = num(val);
+      saveState(); renderAll();
+    }
+    function addCompany() {
+      const inp = document.getElementById('newCompanyInput');
+      const val = inp.value.trim().toUpperCase();
+      if (!val) return;
+      if (!state.global.companies.includes(val)) state.global.companies.push(val);
+      inp.value = '';
+      saveState(); renderRegolePage();
+    }
+    function removeCompany(c) {
+      state.global.companies = state.global.companies.filter(x => x !== c);
+      saveState(); renderRegolePage();
+    }
+
+    // =========================================================================
+    // 10. TAB 6: CRYPTO AES-256-GCM, PC AZIENDALE & SYNC SUPABASE
+    // =========================================================================
+    function renderPrivacyPage() {
+      document.getElementById('autoLockSelect').value = String(autoLockMinutes);
+    }
+
+    function toggleWorkPcMode() {
+      workPcMode = !workPcMode;
+      updateWorkPcUI();
+      showToast(workPcMode ? 'Modalità PC Aziendale ATTIVA (nessun dato in localStorage)' : 'Modalità PC Aziendale disattivata');
+    }
+
+    function updateWorkPcUI() {
+      const btn = document.getElementById('btnWorkPcHeader');
+      const dot = document.getElementById('workPcDot');
+      if (workPcMode) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-bold transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+      }
+    }
+
+    function updateAutoLock(mins) {
+      autoLockMinutes = parseInt(mins, 10) || 0;
+      resetAutoLockTimer();
+      showToast(autoLockMinutes > 0 ? `Blocco automatico impostato a ${autoLockMinutes} min` : 'Blocco automatico disattivato');
+    }
+
+    function resetAutoLockTimer() {
+      clearTimeout(autoLockTimer);
+      if (autoLockMinutes > 0) {
+        autoLockTimer = setTimeout(lockSessionNow, autoLockMinutes * 60 * 1000);
+      }
+    }
+    ['click','keydown','mousemove'].forEach(ev => window.addEventListener(ev, resetAutoLockTimer, { passive: true }));
+
+    function lockSessionNow() {
+      sbSession = null;
+      state.records = [];
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('lockScreen').classList.add('flex');
+    }
+
+    function unlockLocalSession() {
+      state = loadState();
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('flex');
+      renderAll();
+    }
+
+    function unlockAndGoPrivacy() {
+      unlockLocalSession();
+      switchTab('privacy');
+    }
+
+    function clearLocalStorageNow() {
+      localStorage.removeItem(STORAGE_KEY);
+      showToast('localStorage completamente pulito!');
+    }
+
+    // --- Web Crypto AES-256-GCM + PBKDF2 (250.000 iterazioni) ---
+    const b64Enc = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const b64Dec = (str) => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+    async function deriveKey(password, saltBytes) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 250000, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(obj, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const data = new TextEncoder().encode(JSON.stringify(obj));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+      return { encrypted_payload: b64Enc(cipher), salt: b64Enc(salt), iv: b64Enc(iv), schema_version: 3 };
+    }
+
+    async function decryptPayload(pkg, password) {
+      const key = await deriveKey(password, b64Dec(pkg.salt));
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(pkg.iv) }, key, b64Dec(pkg.encrypted_payload));
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    // --- Supabase Sync via Fetch API ---
+    function setSbStatus(msg, ok = true) {
+      const el = document.getElementById('sbStatusMsg');
+      el.textContent = msg;
+      el.className = `p-2.5 rounded-xl font-semibold text-xs ${ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+      el.classList.remove('hidden');
+    }
+
+    async function supabaseAuth() {
+      const url = document.getElementById('sb_url').value.trim().replace(/\/$/, '');
+      const key = document.getElementById('sb_key').value.trim();
+      const email = document.getElementById('sb_email').value.trim();
+      const password = document.getElementById('sb_pass').value;
+      if (!url || !key || !email || !password) throw new Error('Compila URL, Anon Key, Email e Password Supabase');
+
+      const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { 'apikey': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.msg || 'Errore login Supabase');
+      sbSession = { url, key, access_token: data.access_token, user_id: data.user.id };
+      document.getElementById('syncStatusBadge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Supabase OK`;
+      return sbSession;
+    }
+
+    async function supabasePush() {
+      try {
+        const master = document.getElementById('sb_master').value;
+        if (!master) return setSbStatus('Inserisci la Password Master AES-256 prima di salvare', false);
+        setSbStatus('Cifratura AES-256 e invio a Supabase in corso...');
+        const sess = sbSession || await supabaseAuth();
+        const enc = await encryptPayload(state, master);
+        const res = await fetch(`${sess.url}/rest/v1/stip_vault`, {
+          method: 'POST',
+          headers: {
+            'apikey': sess.key,
+            'Authorization': `Bearer ${sess.access_token}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({ user_id: sess.user_id, ...enc, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('Errore salvataggio su public.stip_vault (' + res.status + ')');
+        setSbStatus('Dati cifrati in AES-256 e salvati su Supabase con successo!');
+        showToast('Salvato su Supabase!');
+      } catch (e) { setSbStatus(e.message, false); }
+    }
+
+    async function supabasePull() {
+      try {
+        const master = document.getElementById('sb_master').value;
+        if (!master) return setSbStatus('Inserisci la Password Master AES-256 per decifrare', false);
+        setSbStatus('Accesso e download da Supabase in corso...');
+        const sess = await supabaseAuth();
+        const res = await fetch(`${sess.url}/rest/v1/stip_vault?user_id=eq.${sess.user_id}&select=*`, {
+          headers: { 'apikey': sess.key, 'Authorization': `Bearer ${sess.access_token}` }
+        });
+        const rows = await res.json();
+        if (!res.ok) throw new Error('Errore lettura da Supabase');
+        if (!rows.length) return setSbStatus('Accesso riuscito, ma la cassaforte su Supabase è ancora vuota. Clicca "Cifra e Salva su Supabase" per il primo caricamento.');
+        const decrypted = await decryptPayload(rows[0], master);
+        state = { ...createDefaultState(), ...decrypted };
+        saveState();
+        renderAll();
+        setSbStatus(`Scaricati e decifrati ${state.records.length} mesi da Supabase!`);
+        showToast('Sincronizzato da Supabase!');
+      } catch (e) { setSbStatus('Errore: ' + e.message + ' (verifica Password Master o credenziali)', false); }
+    }
+
+    function supabaseLogout() {
+      sbSession = null;
+      document.getElementById('sb_pass').value = '';
+      document.getElementById('sb_master').value = '';
+      document.getElementById('syncStatusBadge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Locale`;
+      setSbStatus('Disconnesso da Supabase e credenziali rimosse dalla memoria.');
+    }
+
+    // --- Backup Cifrato .enc ---
+    async function exportEncryptedBackup() {
+      const pass = document.getElementById('enc_master').value;
+      if (!pass) return showToast('Inserisci prima una Password Master nel campo dedicato');
+      const pkg = await encryptPayload(state, pass);
+      const blob = new Blob([JSON.stringify(pkg)], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `StipManager_Backup_${new Date().toISOString().slice(0,10)}.enc`;
+      a.click();
+      showToast('Backup cifrato (.enc) scaricato! Pronto per email.');
+    }
+
+    async function importEncryptedBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const pass = document.getElementById('enc_master').value;
+      if (!pass) { event.target.value = ''; return showToast('Inserisci prima la Password Master usata per cifrare il file'); }
+      try {
+        const text = await file.text();
+        const pkg = JSON.parse(text);
+        const decrypted = await decryptPayload(pkg, pass);
+        state = { ...createDefaultState(), ...decrypted };
+        saveState(); renderAll();
+        showToast(`Backup .enc decifrato (${state.records.length} mesi)!`);
+      } catch (e) { showToast('Password Master errata o file .enc non valido'); }
+      event.target.value = '';
+    }
+
+    function downloadCleanHtmlApp() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(/const INITIAL_RECORDS = \[[\s\S]*?\];/, 'const INITIAL_RECORDS = [];');
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'stipmanager_pulito.html';
+      a.click();
+      showToast('App pulita (senza dati in chiaro) scaricata!');
+    }
+
+    // =========================================================================
+    // 11. IMPORTA / MODIFICA MESE (PDF, EXCEL, MANUALE)
+    // =========================================================================
+    function openImportModal(defaultTab = 'manual') {
+      editingRecordId = null;
+      document.getElementById('btnDeleteRecord').classList.add('hidden');
+      document.getElementById('importModalTitle').textContent = 'Importa / Nuovo Mese';
+      populateFormSelects();
+      duplicateFromLastMonth(true);
+      switchImportTab(defaultTab);
+      const m = document.getElementById('importModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function openEditRecord(id) {
+      const r = state.records.find(x => x.id === id);
+      if (!r) return;
+      editingRecordId = id;
+      document.getElementById('btnDeleteRecord').classList.remove('hidden');
+      document.getElementById('importModalTitle').textContent = `Modifica — ${r.mese.toUpperCase()} ${r.anno}`;
+      populateFormSelects();
+      fillForm(r);
+      switchImportTab('manual');
+      updateFormLivePreview();
+      const m = document.getElementById('importModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function populateFormSelects() {
+      document.getElementById('f_mese').innerHTML = MONTHS_ORDER.map(m => `<option value="${m}">${m}</option>`).join('');
+      const comps = [...new Set([...state.global.companies, ...state.records.map(r => r.azienda)])];
+      document.getElementById('f_azienda').innerHTML = comps.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function duplicateFromLastMonth(silent = false) {
+      const sorted = sortRecords(state.records);
+      const last = sorted[sorted.length - 1] || { anno: 2026, mese: 'novembre', azienda: 'LEONARDO', stipendio_base: 2531.13, addizionali_rata: 175, tfr: 54 };
+      const idx = MONTHS_ORDER.indexOf(last.mese.toLowerCase());
+      const nextM = MONTHS_ORDER[(idx + 1) % 12];
+      const nextY = idx === 11 ? Number(last.anno) + 1 : Number(last.anno);
+      fillForm({
+        anno: nextY, mese: nextM, azienda: last.azienda,
+        stipendio_base: last.stipendio_base, tredicesima: 0, straordinari: 0, bonus_altro: 0,
+        trasferta_tassata: 0, ore_viaggio: 0, trasferta_esentasse: 0, rimborso: 0,
+        netto_reale: 0, lordo_reale: 0, contributi_reali: 0, irpef_reale: 0,
+        addizionali_rata: last.addizionali_rata || 0, tfr: last.tfr || 0, altro_netto: 0
+      });
+      updateFormLivePreview();
+      if (!silent) showToast(`Base copiata da ${last.mese} ${last.anno}`);
+    }
+
+    function closeImportModal() {
+      const m = document.getElementById('importModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function switchImportTab(tab) {
+      ['pdf','excel','manual'].forEach(t => document.getElementById('itab-' + t).classList.toggle('hidden', t !== tab));
+      document.getElementById('structuredFormWrap').classList.toggle('hidden', tab === 'excel');
+      document.querySelectorAll('.itab-btn').forEach(btn => {
+        const a = btn.dataset.itab === tab;
+        btn.className = `itab-btn pb-2.5 px-3 border-b-2 ${a ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500'}`;
+      });
+    }
+
+    function fillForm(r) {
+      ['anno','mese','azienda','stipendio_base','tredicesima','straordinari','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','netto_reale','lordo_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','altro_netto']
+        .forEach(k => { const el = document.getElementById('f_' + k); if (el) el.value = r[k] ?? 0; });
+    }
+
+    function readFormRecord() {
+      const lordoStip = num(document.getElementById('f_stipendio_base').value) + num(document.getElementById('f_tredicesima').value) + num(document.getElementById('f_straordinari').value) + num(document.getElementById('f_bonus_altro').value);
+      const lordoTrasf = num(document.getElementById('f_trasferta_tassata').value) + num(document.getElementById('f_ore_viaggio').value);
+      const lordoReale = num(document.getElementById('f_lordo_reale').value) || (lordoStip + lordoTrasf);
+      const nettoReale = num(document.getElementById('f_netto_reale').value);
+      return {
+        anno: parseInt(document.getElementById('f_anno').value, 10) || 2026,
+        mese: document.getElementById('f_mese').value.toLowerCase(),
+        azienda: document.getElementById('f_azienda').value || 'LEONARDO',
+        stipendio_base: num(document.getElementById('f_stipendio_base').value),
+        tredicesima: num(document.getElementById('f_tredicesima').value),
+        straordinari: num(document.getElementById('f_straordinari').value),
+        bonus_altro: num(document.getElementById('f_bonus_altro').value),
+        trasferta_tassata: num(document.getElementById('f_trasferta_tassata').value),
+        ore_viaggio: num(document.getElementById('f_ore_viaggio').value),
+        trasferta_esentasse: num(document.getElementById('f_trasferta_esentasse').value),
+        rimborso: num(document.getElementById('f_rimborso').value),
+        altro_netto: num(document.getElementById('f_altro_netto').value),
+        lordo_reale: lordoReale, netto_reale: nettoReale,
+        tasse_reali: Math.max(0, lordoReale - nettoReale),
+        contributi_reali: num(document.getElementById('f_contributi_reali').value),
+        irpef_reale: num(document.getElementById('f_irpef_reale').value),
+        addizionali_rata: num(document.getElementById('f_addizionali_rata').value),
+        tfr: num(document.getElementById('f_tfr').value)
+      };
+    }
+
+    function updateFormLivePreview() {
+      const rec = readFormRecord();
+      const sim = state.records.filter(r => !(Number(r.anno) === rec.anno && r.mese.toLowerCase() === rec.mese) && r.id !== editingRecordId);
+      sim.push({ id: -1, ...rec });
+      const ym = computeYearModel(rec.anno, sim);
+      document.getElementById('formLivePreview').innerHTML = `
+        <div><div class="text-slate-400 text-[11px]">Imponibile RAL ${rec.anno}</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_stip)} <span class="text-indigo-400">(${ym.scaglioneStip}%)</span></div></div>
+        <div><div class="text-slate-400 text-[11px]">Imponibile Totale</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_tot)} <span class="text-amber-400">(${ym.scaglioneFinale}%)</span></div></div>
+        <div><div class="text-slate-400 text-[11px]">Aliq. Marg. Trasferta</div><div class="font-extrabold text-sm text-emerald-400">${fmtPct(ym.aliqMargTrasf)}</div></div>
+      `;
+    }
+
+    function saveFormRecord() {
+      const rec = readFormRecord();
+      if (!state.taxRulesByYear[rec.anno]) {
+        state.taxRulesByYear[rec.anno] = structuredClone(getRuleForYear(rec.anno - 1));
+      }
+      const idx = state.records.findIndex(r => (editingRecordId !== null && r.id === editingRecordId) || (Number(r.anno) === rec.anno && r.mese.toLowerCase() === rec.mese));
+      if (idx !== -1) state.records[idx] = { id: state.records[idx].id, ...rec };
+      else state.records.push({ id: state.records.reduce((m, x) => Math.max(m, x.id), 0) + 1, ...rec });
+      selectedYear = rec.anno;
+      saveState(); closeImportModal(); renderAll();
+      showToast(`Busta paga ${rec.mese} ${rec.anno} salvata!`);
+    }
+
+    function deleteEditingRecord() { if (editingRecordId !== null) confirmDeleteRecord(editingRecordId, true); }
+    function confirmDeleteRecord(id, fromModal = false) {
+      openConfirmModal('Elimina Mese', 'Vuoi eliminare definitivamente questo mese?', () => {
+        state.records = state.records.filter(r => r.id !== id);
+        saveState(); if (fromModal) closeImportModal(); renderAll(); showToast('Mese eliminato');
+      });
+    }
+
+    // PDF & Excel parsers
+    async function handlePdfFile(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const st = document.getElementById('pdfStatus');
+      st.textContent = 'Lettura PDF...'; st.classList.remove('hidden');
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let txt = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const c = await (await pdf.getPage(i)).getTextContent();
+          txt += c.items.map(it => it.str).join(' ') + ' ';
+        }
+        const parseIt = (s) => num(s.replace(/\./g, '').replace(',', '.'));
+        const find = (rx) => { const m = txt.match(rx); return m ? parseIt(m[1]) : 0; };
+        const p = '([\\d\\.]+,\\d{2})';
+        const base = find(new RegExp(`(?:paga base|stipendio base|minimo)[^\\d]{0,30}${p}`, 'i'));
+        const stra = find(new RegExp(`(?:straordinari[oa]?)[^\\d]{0,30}${p}`, 'i'));
+        const netto = find(new RegExp(`(?:netto\\s*a\\s*pagare|netto\\s*in\\s*busta)[^\\d]{0,35}${p}`, 'i'));
+        const inps = find(new RegExp(`(?:contributi\\s*inps|totale\\s*contributi)[^\\d]{0,30}${p}`, 'i'));
+        const irpef = find(new RegExp(`(?:irpef\\s*netta|ritenuta\\s*irpef)[^\\d]{0,30}${p}`, 'i'));
+        if (base) document.getElementById('f_stipendio_base').value = base;
+        if (stra) document.getElementById('f_straordinari').value = stra;
+        if (netto) document.getElementById('f_netto_reale').value = netto;
+        if (inps) document.getElementById('f_contributi_reali').value = inps;
+        if (irpef) document.getElementById('f_irpef_reale').value = irpef;
+        updateFormLivePreview();
+        st.textContent = 'PDF letto! Verifica i campi qui sotto e clicca Salva Mese.';
+      } catch (e) { st.textContent = 'Errore lettura PDF.'; }
+      event.target.value = '';
+    }
+
+    function handleExcelFile(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const sheet = wb.SheetNames.includes('Dati_Grezzi') ? 'Dati_Grezzi' : wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheet]).map(row => {
+            const get = (ks) => { for (const k of Object.keys(row)) if (ks.some(t => k.toLowerCase().includes(t))) return row[k]; return 0; };
+            const anno = parseInt(get(['anno']), 10), mese = String(get(['mese']) || '').toLowerCase().trim();
+            if (!anno || !MONTHS_ORDER.includes(mese)) return null;
+            return {
+              anno, mese, azienda: String(get(['azienda']) || 'LEONARDO').toUpperCase(),
+              stipendio_base: num(get(['stipendio_base','base'])), tredicesima: num(get(['tredicesima','13'])),
+              straordinari: num(get(['straordinari'])), bonus_altro: num(get(['bonus'])),
+              trasferta_tassata: num(get(['trasferta_tassata'])), ore_viaggio: num(get(['ore_viaggio','viaggio'])),
+              trasferta_esentasse: num(get(['esentasse'])), rimborso: num(get(['rimborso'])),
+              altro_netto: num(get(['altro_netto'])), lordo_reale: num(get(['lordo'])),
+              netto_reale: num(get(['netto'])), tasse_reali: num(get(['tasse'])),
+              contributi_reali: num(get(['contributi','inps'])), irpef_reale: num(get(['irpef'])),
+              addizionali_rata: num(get(['addizionali','rata'])), tfr: num(get(['tfr']))
+            };
+          }).filter(Boolean);
+          if (!rows.length) return showToast('Nessuna riga valida trovata');
+          pendingExcelRows = rows;
+          document.getElementById('excelPreviewSummary').textContent = `Trovate ${rows.length} buste paga valide.`;
+          document.getElementById('excelPreviewBox').classList.remove('hidden');
+        } catch (err) { showToast('Errore lettura Excel'); }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function confirmExcelImport(mode) {
+      if (!pendingExcelRows) return;
+      if (mode === 'replace') state.records = pendingExcelRows.map((r, i) => ({ id: i + 1, ...r }));
+      else pendingExcelRows.forEach(rec => {
+        const idx = state.records.findIndex(r => Number(r.anno) === rec.anno && r.mese.toLowerCase() === rec.mese);
+        if (idx !== -1) state.records[idx] = { id: state.records[idx].id, ...rec };
+        else state.records.push({ id: state.records.reduce((m, x) => Math.max(m, x.id), 0) + 1, ...rec });
+      });
+      saveState(); closeImportModal(); renderAll(); showToast('Excel importato!');
+    }
+
+    // =========================================================================
+    // 12. EXPORT EXCEL (5 FOGLI), JSON & CONFIRM MODAL
+    // =========================================================================
+    function exportToExcel() {
+      const wb = XLSX.utils.book_new();
+      const years = getSortedYears();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
+        const ym = computeYearModel(y);
+        return { Anno: y, Azienda: ym.aziende, Mesi: ym.mesi, Lordo_RAL: ym.lordoStip, Lordo_Trasf_Viag: ym.lordoTrasfTass, Lordo_Tot_Tassabile: ym.lordoTotale, Esentasse_Rimb: ym.trasfEsente + ym.rimborso, INPS_Pct: Number(ym.inpsPct.toFixed(2)), IRPEF_Pct: Number(ym.irpefPct.toFixed(2)), Tot_Tratt_Pct: Number(ym.totTrattPct.toFixed(2)), Netto_Stimato: Number(ym.nettoTotStim.toFixed(2)), Netto_Reale: ym.nettoReale };
+      })), 'Riepilogo_Completo');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
+        const ym = computeYearModel(y);
+        return { Anno: y, Base: ym.base, Tredicesima: ym.tred, Straordinari: ym.stra, Bonus: ym.bonus, Lordo_RAL: ym.lordoStip, INPS: Number(ym.inpsStip.toFixed(2)), Imp_IRPEF: Number(ym.R_stip.toFixed(2)), IRPEF_Netta: Number(ym.irpefNettaStip.toFixed(2)), Netto_RAL: Number(ym.nettoStip.toFixed(2)) };
+      })), 'Stipendio_RAL');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
+        const ym = computeYearModel(y);
+        return { Anno: y, Partenza_RAL: Number(ym.R_stip.toFixed(2)), Trasf_Tassata: ym.trasfTass, Ore_Viaggio: ym.oreViaggio, IRPEF_Marg: Number(ym.irpefNettaMarg.toFixed(2)), Perdita_Detr: Number(ym.perditaDetrazione.toFixed(2)), Aliq_Marg_Pct: Number(ym.aliqMargTrasf.toFixed(2)), Esentasse: ym.trasfEsente, Rimborsi: ym.rimborso, Netto_Trasf: Number(ym.nettoTotTrasf.toFixed(2)) };
+      })), 'Trasferta_Marginale');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.savings), 'Risparmi');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sortRecords(state.records).map(({ id, ...rest }) => rest)), 'Dati_Grezzi');
+      XLSX.writeFile(wb, `StipManager_Pro_${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast('Excel multi-foglio esportato!');
+    }
+
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `StipManager_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click(); showToast('Backup JSON scaricato');
+    }
+
+    function importJSON(event) {
+      const f = event.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        try {
+          const p = JSON.parse(e.target.result);
+          if (p && Array.isArray(p.records)) { state = { ...createDefaultState(), ...p }; saveState(); renderAll(); showToast('JSON importato!'); }
+        } catch (err) { showToast('JSON non valido'); }
+      };
+      r.readAsText(f); event.target.value = '';
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal('Ripristina Dati Originali', 'Tutti i record e le regole fiscali torneranno ai valori iniziali. Continuare?', () => {
+        state = createDefaultState(); saveState(); renderAll(); showToast('Dati originali ripristinati');
+      });
+    }
+
+    function openConfirmModal(title, msg, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      confirmCallback = onOk;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex'); confirmCallback = null;
+    }
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => switchTab('stipendio'));
+  </script>
+
+</body></html>
