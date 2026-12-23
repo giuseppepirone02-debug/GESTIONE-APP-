@@ -315,7 +315,16 @@
           <h2 class="font-bold text-sm sm:text-base text-slate-900">Riepilogo Completo — Stipendio + Trasferta &amp; Viaggio</h2>
           <p class="text-xs text-slate-500"><strong>Lordo Totale</strong> = solo imponibile tassabile (Esentasse e Rimborsi sempre esclusi dal lordo e sommati solo al netto).</p>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5" id="yearPills-completo"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
+            <span>Base %:</span>
+            <select id="completoBaseSelect" onchange="setCompletoBaseMode(this.value)" class="bg-transparent font-bold text-indigo-700 outline-none cursor-pointer">
+              <option value="lordo_totale">Lordo Totale (Tassabile)</option>
+              <option value="imponibile_irpef">Imponibile IRPEF</option>
+            </select>
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5" id="yearPills-completo"></div>
+        </div>
       </div>
 
       <!-- 5 KPI Cards -->
@@ -1084,6 +1093,11 @@
         { from: 0, to: 28000, rate: 23 },
         { from: 28000, to: 50000, rate: 33 },
         { from: 50000, to: null, rate: 43 }
+      ]),
+      2027: makeYearRule([
+        { from: 0, to: 28000, rate: 23 },
+        { from: 28000, to: 50000, rate: 33 },
+        { from: 50000, to: null, rate: 43 }
       ])
     };
 
@@ -1129,6 +1143,7 @@
     let selectedYear = 2026;
     let rulesSelectedYear = 2026;
     let monthlyMode = 'prorata';
+    let completoBaseMode = 'lordo_totale';
     let excelEditMode = { stipendio: false, trasferta: false, ferie: false };
     let editingRecordId = null;
     let pendingExcelRows = null;
@@ -1333,9 +1348,9 @@
       const tred = rows.reduce((s, r) => s + num(r.tredicesima), 0);
       const stra = rows.reduce((s, r) => s + num(r.straordinari), 0);
       const pdrTot = rows.reduce((s, r) => s + num(r.premio_risultato), 0);
-      const bonusRaw = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
-      const bonus = bonusRaw;
+      const bonus = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
       const lordoStip = base + tred + stra + bonus;
+      const impFiscUffTot = rows.reduce((s, r) => s + num(r.imponibile_fiscale_ufficiale), 0);
       const inpsStip = calcInpsProgressive(0, lordoStip, rule);
       const R_stip = Math.max(0, lordoStip - inpsStip);
       const irpefLordaStip = calcIrpefDynamic(R_stip, rule);
@@ -1393,7 +1408,7 @@
       const lordoTotale = lordoStip + lordoTrasfTass;
       const inpsTot = inpsStip + inpsTrasf;
       const pdrTax1Tot = Math.round(pdrTot * 0.01 * 100) / 100;
-      const irpefTot = Math.max(0, irpefNettaStip + irpefNettaMarg - (pdrTot > 0 ? calcIrpefDynamic(pdrTot, rule) * 0.01 : 0)) + pdrTax1Tot;
+      const irpefTot = irpefNettaStip + irpefNettaMarg + pdrTax1Tot;
       const addizTot = addizStip + addizTrasf;
       const trattTotStim = inpsTot + irpefTot + addizTot;
       const nettoTotStim = nettoStip + nettoTotTrasf + altroNetto;
@@ -1456,7 +1471,7 @@
         base, tred, stra, bonus, lordoStip, inpsStip, R_stip, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
         trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_tot,
         irpefLordaMarg, perditaDetrazione, irpefNettaMarg, addizTrasf, trattTrasf, nettoTrasfTass, nettoTotTrasf, aliqMargTrasf, scaglioneFinale, trasfBreakdown,
-        altroNetto, tfrTot, tfrMatTot, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
+        altroNetto, tfrTot, tfrMatTot, pdrTot, pdrTax1Tot, impFiscUffTot, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
         monthly
       };
     }
@@ -1554,7 +1569,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.R_stip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Partenza esatta per Tab 2 Trasferta</div>
+          <div class="text-[11px] text-slate-500 mt-1">${m.impFiscUffTot > 0 ? 'Busta (Impon. Fisc.): ' + fmtEuro(m.impFiscUffTot) + ' · Δ ' + fmtEuro(m.impFiscUffTot - m.R_tot) : 'Partenza esatta per Tab 2 Trasferta'}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs text-slate-500">Trattenute Solo Stipendio</div>
@@ -1795,10 +1810,22 @@
     // =========================================================================
     // 7. TAB 3: RIEPILOGO COMPLETO
     // =========================================================================
+    function setCompletoBaseMode(mode) {
+      completoBaseMode = (mode === 'imponibile_irpef') ? 'imponibile_irpef' : 'lordo_totale';
+      renderCompletoPage();
+    }
+
     function renderCompletoPage() {
       renderYearPills('yearPills-completo');
+      const sel = document.getElementById('completoBaseSelect');
+      if (sel) sel.value = completoBaseMode;
+      const useImp = completoBaseMode === 'imponibile_irpef';
       const m = computeYearModel(selectedYear);
       const delta = m.nettoReale - m.nettoTotStim;
+      const baseLbl = useImp ? 'su Imp. IRPEF' : 'su Lordo Tot.';
+      const effInpsPct = useImp ? (m.R_tot > 0 ? (m.inpsTot / m.R_tot) * 100 : 0) : m.inpsPct;
+      const effIrpefPct = useImp ? (m.R_tot > 0 ? (m.irpefTot / m.R_tot) * 100 : 0) : (m.lordoTotale > 0 ? (m.irpefTot / m.lordoTotale) * 100 : 0);
+      const effTotPct = useImp ? (m.R_tot > 0 ? (m.trattTotStim / m.R_tot) * 100 : 0) : m.totTrattPct;
 
       document.getElementById('kpi-completo').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
@@ -1818,8 +1845,8 @@
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs text-slate-500">Pressione Fiscale Tot.</div>
-          <div class="text-xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtPct(m.totTrattPct)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">INPS ${fmtPct(m.inpsPct)} · IRPEF ${fmtPct(m.irpefPct)}</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtPct(effTotPct)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${baseLbl}: INPS ${fmtPct(effInpsPct)} · IRPEF ${fmtPct(effIrpefPct)}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs text-slate-500">COMETA / TFR (${selectedYear})</div>
@@ -1877,9 +1904,9 @@
             <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoTotale)}</td>
             <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente + ym.rimborso)}</td>
             <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(ym.trattTotStim)}</td>
-            <td class="px-3 py-2.5 text-right">${fmtPct(ym.inpsPct)}</td>
-            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(ym.irpefPct)}</td>
-            <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(ym.totTrattPct)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.inpsTot / ym.R_tot) * 100 : 0) : ym.inpsPct)}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.irpefTot / ym.R_tot) * 100 : 0) : (ym.lordoTotale > 0 ? (ym.irpefTot / ym.lordoTotale) * 100 : 0))}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.trattTotStim / ym.R_tot) * 100 : 0) : ym.totTrattPct)}</td>
             <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.nettoTotStim)}</td>
             <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${fmtEuro(ym.nettoReale)}</td>
             <td class="px-3 py-2.5 text-right ${d >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d >= 0 ? '+' : ''}${fmtEuro(d)}</td>
@@ -1893,9 +1920,9 @@
           <td class="px-3 py-2 text-[11px] font-bold">${x.raw.azienda}</td>
           <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoTot)}</td>
           <td class="px-3 py-2 text-right text-emerald-600">${fmtEuro(num(x.raw.trasferta_esentasse) + num(x.raw.rimborso))}</td>
-          <td class="px-3 py-2 text-right">${fmtPct(x.mInpsPct)}</td>
-          <td class="px-3 py-2 text-right text-indigo-700">${fmtPct(x.mIrpefPct)}</td>
-          <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtPct(x.mTotTrattPct)}</td>
+          <td class="px-3 py-2 text-right">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? ((x.mInpsStip + x.mInpsTrasf) / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mInpsPct)}</td>
+          <td class="px-3 py-2 text-right text-indigo-700">${fmtPct(useImp ? x.mIrpefPct : (x.mLordoTot > 0 ? ((x.mIrpefStip + x.mIrpefTrasf) / x.mLordoTot) * 100 : 0))}</td>
+          <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? (x.mTrattTot / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mTotTrattPct)}</td>
           <td class="px-3 py-2 text-right font-bold text-indigo-700">${fmtEuro(x.mNettoTotStim)}</td>
           <td class="px-3 py-2 text-right font-bold text-emerald-600">${fmtEuro(x.raw.netto_reale)}</td>
           <td class="px-3 py-2 text-right">${fmtEuro(x.raw.tfr)}</td>
@@ -1907,9 +1934,9 @@
           <td class="px-3 py-2.5" colspan="2">TOTALE (${m.mesi}m)</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoTotale)}</td>
           <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</td>
-          <td class="px-3 py-2.5 text-right">${fmtPct(m.inpsPct)}</td>
-          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtPct(m.irpefPct)}</td>
-          <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(m.totTrattPct)}</td>
+          <td class="px-3 py-2.5 text-right">${fmtPct(effInpsPct)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtPct(effIrpefPct)}</td>
+          <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(effTotPct)}</td>
           <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.nettoTotStim)}</td>
           <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoReale)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.tfrTot)}</td>
@@ -2986,18 +3013,17 @@
               res.stipendio_base += comp;
             } else if (code === 'V_13000' || code === 'V_14000' || /tredicesima|quattordicesima/i.test(d)) {
               res.tredicesima += comp;
-            } else if (/^V_L[IU]11|^V_U11/i.test(code) || /rimborso\s+spese/i.test(d)) {
+            } else if (/^V_L[IU]1[12]|^V_U11/i.test(code) || /rimborso\s+(spese|vitto)/i.test(d)) {
               res.rimborso += comp;
             } else if (code === 'V_LD42' || /premio\s+risultato|pdr/i.test(d)) {
               res.premio_risultato = (res.premio_risultato || 0) + comp;
-              res.bonus_altro += comp;
             } else if (/^V_LI17/i.test(code) || /trasferta.*esent/i.test(d)) {
               res.trasferta_esentasse += comp;
             } else if (/^V_LI18/i.test(code) || /trasferta.*(soggett|tass|impon)/i.test(d)) {
               res.trasferta_tassata += comp;
             } else if (code === 'V_NO15' || /ore\s+di\s+viaggio/i.test(d)) {
               res.ore_viaggio += comp;
-            } else if (code === 'V_NB19' || /straordinar|magg\.\s*ore|b\.o\..*magg|lavoro\s+festiv|notturn|reperib/i.test(d)) {
+            } else if (code === 'V_NB19' || /^V_2[12]\d{3}/i.test(code) || /straordinar|magg\.\s*ore|b\.o\..*magg|lavoro\s+festiv|notturn|reperib/i.test(d)) {
               res.straordinari += comp;
             } else if (code === 'V_AD01' || code === 'V_AD49' || code === 'V_11000' || ass === '1' || ass === '2' || ass === '3' || ass === '') {
               res.bonus_altro += comp;
@@ -3037,7 +3063,9 @@
       const impPrevNonArr = findBelow(/previd\.?\s*non/i, 95, 165, 535, 595);
       const totContributi = findBelow(/Contributi/i, 425, 505, 535, 595);
       const quotaMatTfr = findBelow(/matur\.?\s*TFR/i, 225, 300, 510, 565);
+      const impFiscaleUff = findBelow(/Fiscale/i, 35, 100, 645, 675);
       const impostaNetta = findBelow(/netta/i, 425, 505, 640, 695);
+      const impDetassazione = findBelow(/detassazione/i, 100, 170, 675, 710);
       const congDebito = findBelow(/debito/i, 425, 493, 690, 745);
       const congCredito = findBelow(/credito/i, 493, 565, 690, 745);
       const nettoPagare = findBelow(/pagare/i, 493, 565, 795, 840);
@@ -3048,8 +3076,9 @@
       const pdrAmt = res.premio_risultato || 0;
       const pdrTax1 = pdrAmt > 0 ? Math.round(pdrAmt * 0.01 * 100) / 100 : 0;
       res.premio_risultato_tax1 = pdrTax1;
-      res.irpef_reale = impostaNetta + congDebito - congCredito + pdrTax1; // Punto 2 + PDR 1%
+      res.irpef_reale = impostaNetta + impDetassazione + congDebito - congCredito; // Imposta netta + detassazione PDR (1%) + conguaglio
       res.netto_reale = nettoPagare;
+      res.imponibile_fiscale_ufficiale = impFiscaleUff;
       res.tfr_maturato = quotaMatTfr;
       res.leave.tfr_maturato = quotaMatTfr;
 
@@ -3112,7 +3141,7 @@
 
       // Arrotonda tutti gli importi a 2 decimali
       const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
-      ['stipendio_base','tredicesima','straordinari','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','altro_netto','lordo_reale','netto_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','tfr_maturato']
+      ['stipendio_base','tredicesima','straordinari','premio_risultato','premio_risultato_tax1','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','altro_netto','lordo_reale','netto_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','tfr_maturato']
         .forEach(k => res[k] = r2(res[k]));
       LEAVE_FIELDS.forEach(k => res.leave[k] = r2(res.leave[k]));
 
