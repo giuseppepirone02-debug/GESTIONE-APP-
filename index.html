@@ -1355,68 +1355,89 @@
       const rows = sortRecords((customRecords || state.records).filter(r => Number(r.anno) === Number(year)));
       const mesi = rows.length;
       const aziende = [...new Set(rows.map(r => r.azienda))].join(' / ') || '—';
+      const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 
-      // --- STAGE 1: STIPENDIO (RAL + PDR NEL LORDO, MA PDR ESCLUSO DA IMPONIBILE FISCALE!) ---
-      const base = rows.reduce((s, r) => s + num(r.stipendio_base), 0);
-      const tred = rows.reduce((s, r) => s + num(r.tredicesima), 0);
-      const ralPura = base + tred; // RAL pura = solo Stipendio Base + 13ª Mensilità
-      const stra = rows.reduce((s, r) => s + num(r.straordinari), 0);
-      const bonus = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
-      const lordoStipOrd = ralPura + stra + bonus;
+      // --- 1. VOCI LORDE REALI DA BUSTA PAGA ---
+      const base = r2(rows.reduce((s, r) => s + num(r.stipendio_base), 0));
+      const tred = r2(rows.reduce((s, r) => s + num(r.tredicesima), 0));
+      const ralPura = r2(base + tred); // RAL pura = solo Stipendio Base + 13ª Mensilità
+      const stra = r2(rows.reduce((s, r) => s + num(r.straordinari), 0));
+      const bonus = r2(rows.reduce((s, r) => s + num(r.bonus_altro), 0));
+      const lordoStipOrd = r2(ralPura + stra + bonus);
 
-      // Premio di Produzione / Risultato (V_LD42): entra nel LORDO e paga INPS + Tax 1%, ma NON entra in Imponibile Fiscale IRPEF
-      const pdrTot = rows.reduce((s, r) => s + num(r.premio_risultato), 0);
-      const lordoStip = lordoStipOrd + pdrTot;
+      // Premio di Produzione / Risultato (V_LD42): entra nel LORDO, ma NON nell'Imponibile Fiscale IRPEF ordinario
+      const pdrTot = r2(rows.reduce((s, r) => s + num(r.premio_risultato), 0));
+      const lordoStip = r2(lordoStipOrd + pdrTot);
 
-      const inpsStipOrd = calcInpsProgressive(0, lordoStipOrd, rule);
-      const pdrInpsTot = pdrTot > 0 ? calcInpsProgressive(lordoStipOrd, pdrTot, rule) : 0;
-      const inpsStip = inpsStipOrd + pdrInpsTot;
+      const trasfTass = r2(rows.reduce((s, r) => s + num(r.trasferta_tassata), 0));
+      const oreViaggio = r2(rows.reduce((s, r) => s + num(r.ore_viaggio), 0));
+      const lordoTrasfTass = r2(trasfTass + oreViaggio);
+      const trasfEsente = r2(rows.reduce((s, r) => s + num(r.trasferta_esentasse), 0));
+      const rimborso = r2(rows.reduce((s, r) => s + num(r.rimborso), 0));
 
-      const pdrTax1Tot = rows.reduce((s, r) => {
+      const lordoOrdTotale = r2(lordoStipOrd + lordoTrasfTass);
+      const lordoVociTotale = r2(lordoStip + lordoTrasfTass);
+
+      // Tax 1% sul Premio di Produzione (letta da Imposta detassazione del cedolino, o 1% netto INPS solo se assente)
+      const pdrTax1Tot = r2(rows.reduce((s, r) => {
         const p = num(r.premio_risultato);
         if (p <= 0) return s;
         const explicitTax = num(r.premio_risultato_tax1);
         if (explicitTax > 0) return s + explicitTax;
         const pNetInps = Math.max(0, p - p * (num(rule.inpsRate) / 100));
         return s + Math.round(pNetInps * 0.01 * 100) / 100;
-      }, 0);
-      const pdrNettoTot = Math.max(0, pdrTot - pdrInpsTot - pdrTax1Tot);
+      }, 0));
 
-      const impFiscUffTot = rows.reduce((s, r) => s + num(r.imponibile_fiscale_ufficiale), 0);
+      // --- 2. RACCOLTA NUMERI REALI CERTIFICATI DAI CEDOLINI ---
+      let lordoRealeAnnuo = 0, inpsRealeAnnuo = 0, irpefRealeAnnuo = 0, addizRealeAnnuo = 0;
+      let hasAnyRealInps = false, hasAnyRealIrpef = false, hasAnyRealLordo = false;
+      rows.forEach(r => {
+        const mOrd = num(r.stipendio_base) + num(r.tredicesima) + num(r.straordinari) + num(r.bonus_altro) + num(r.trasferta_tassata) + num(r.ore_viaggio);
+        const mPdr = num(r.premio_risultato);
+        const rawL = num(r.lordo_reale);
+        if (rawL > 0) {
+          hasAnyRealLordo = true;
+          lordoRealeAnnuo += (mPdr > 0 && rawL <= mOrd + 2) ? (rawL + mPdr) : rawL;
+        } else {
+          lordoRealeAnnuo += (mOrd + mPdr);
+        }
+        if (num(r.contributi_reali) > 0) { hasAnyRealInps = true; inpsRealeAnnuo += num(r.contributi_reali); }
+        else { inpsRealeAnnuo += calcInpsProgressive(0, mOrd + mPdr, rule); }
+
+        if (num(r.irpef_reale) !== 0 || num(r.contributi_reali) > 0) {
+          if (num(r.irpef_reale) !== 0) hasAnyRealIrpef = true;
+          irpefRealeAnnuo += num(r.irpef_reale);
+        }
+        addizRealeAnnuo += num(r.addizionali_rata);
+      });
+      lordoRealeAnnuo = r2(lordoRealeAnnuo);
+      inpsRealeAnnuo = r2(inpsRealeAnnuo);
+      irpefRealeAnnuo = r2(irpefRealeAnnuo);
+      addizRealeAnnuo = r2(addizRealeAnnuo);
+
+      // --- 3. STIMA TEORICA PURA (conservata solo per la vista opzionale "Stima Matematica") ---
+      const inpsStipTeor = calcInpsProgressive(0, lordoStipOrd, rule);
+      const pdrInpsTeor = pdrTot > 0 ? calcInpsProgressive(lordoStipOrd, pdrTot, rule) : 0;
+      const inpsTrasfTeor = calcInpsProgressive(lordoStip, lordoTrasfTass, rule);
+      const R_stip_teor = Math.max(0, lordoStipOrd - inpsStipTeor);
+      const R_trasf_teor = Math.max(0, lordoTrasfTass - inpsTrasfTeor);
+      const R_tot_teor = r2(R_stip_teor + R_trasf_teor);
+
+      // --- 4. IMPONIBILE FISCALE UFFICIALE E ALIQUOTE RICAVATE DAI DATI REALI BUSTA ---
+      const impFiscUffTot = r2(rows.reduce((s, r) => s + num(r.imponibile_fiscale_ufficiale), 0));
       const monthsWithImpUff = rows.filter(r => num(r.imponibile_fiscale_ufficiale) > 0).length;
 
-      // R_stip (Imponibile Fiscale RAL) calcolato ESCLUSIVAMENTE su lordoStipOrd - inpsStipOrd (MAI sul PDR!)
-      const R_stip = Math.max(0, lordoStipOrd - inpsStipOrd);
-      const irpefLordaStip = calcIrpefDynamic(R_stip, rule);
-      const detStip = calcDetrazioneArt13(R_stip, mesi, rule);
-      const irpefNettaStipOrd = Math.max(0, irpefLordaStip - detStip);
-      const irpefNettaStip = irpefNettaStipOrd + pdrTax1Tot;
-      const scaglioneStip = bracketRateAt(R_stip, rule);
-      const stipBreakdown = getBracketBreakdown(0, R_stip, rule);
-
-      // --- STAGE 2: TRASFERTA & ORE VIAGGIO (parte da R_stip, sempre senza PDR!) ---
-      const trasfTass = rows.reduce((s, r) => s + num(r.trasferta_tassata), 0);
-      const oreViaggio = rows.reduce((s, r) => s + num(r.ore_viaggio), 0);
-      const lordoTrasfTass = trasfTass + oreViaggio;
-      const trasfEsente = rows.reduce((s, r) => s + num(r.trasferta_esentasse), 0);
-      const rimborso = rows.reduce((s, r) => s + num(r.rimborso), 0);
-      const inpsTrasf = calcInpsProgressive(lordoStip, lordoTrasfTass, rule);
-      const R_trasf = Math.max(0, lordoTrasfTass - inpsTrasf);
-      const R_tot = R_stip + R_trasf;
-
-      // Imponibile Fiscale Ufficiale da Cedolino (Impon.Fisc.Progr. Pag. 3, che già esclude il PDR detassato)
-      let lastProgrIdx = -1;
-      let lastImpProgr = 0;
+      let lastProgrIdx = -1, lastImpProgr = 0;
       rows.forEach((r, idx) => {
         const v = num(r.imponibile_fiscale_progr ?? (r.leave && r.leave.imponibile_fiscale_progr));
         if (v > 0) { lastProgrIdx = idx; lastImpProgr = v; }
       });
 
-      let R_tot_eff = R_tot;
-      let impProgrSource = 'stima'; // 'progr_finale' | 'progr_parziale' | 'somma_mensile' | 'stima'
+      let R_tot_eff = R_tot_teor;
+      let impProgrSource = 'stima';
       if (lastProgrIdx >= 0) {
         if (lastProgrIdx === rows.length - 1) {
-          R_tot_eff = lastImpProgr;
+          R_tot_eff = r2(lastImpProgr);
           impProgrSource = 'progr_finale';
         } else {
           let tail = 0;
@@ -1426,148 +1447,201 @@
             if (mUff > 0) tail += mUff;
             else {
               const gOrd = num(rj.stipendio_base) + num(rj.tredicesima) + num(rj.straordinari) + num(rj.bonus_altro) + num(rj.trasferta_tassata) + num(rj.ore_viaggio);
-              tail += Math.max(0, gOrd - calcInpsProgressive(0, gOrd, rule) - num(rj.tfr));
+              const mInps = num(rj.contributi_reali) > 0 ? num(rj.contributi_reali) : calcInpsProgressive(0, gOrd, rule);
+              tail += Math.max(0, gOrd - mInps - num(rj.tfr));
             }
           }
-          R_tot_eff = lastImpProgr + tail;
+          R_tot_eff = r2(lastImpProgr + tail);
           impProgrSource = 'progr_parziale';
         }
       } else if (mesi > 0 && monthsWithImpUff === mesi) {
         R_tot_eff = impFiscUffTot;
         impProgrSource = 'somma_mensile';
+      } else if (hasAnyRealInps) {
+        // Se non c'è Pag. 3 (es. anni storici), usa comunque l'INPS reale della busta invece del 9,49% fisso
+        const pdrInpsEst = lordoVociTotale > 0 ? (inpsRealeAnnuo * (pdrTot / lordoVociTotale)) : 0;
+        const tfrSub = rows.reduce((s, r) => s + (r.azienda === 'LEONARDO' ? num(r.tfr) : 0), 0);
+        R_tot_eff = r2(Math.max(0, lordoOrdTotale - Math.max(0, inpsRealeAnnuo - pdrInpsEst) - tfrSub));
+        impProgrSource = 'busta_inps_reale';
       }
 
-      const hasOfficialImp = impProgrSource !== 'stima';
-      const impFiscDiff = hasOfficialImp ? (R_tot_eff - R_tot) : 0;
-      const R_stip_eff = hasOfficialImp ? Math.max(0, R_tot_eff - R_trasf) : R_stip;
-      const R_trasf_eff = Math.max(0, R_tot_eff - R_stip_eff);
+      const hasOfficialImp = (impProgrSource === 'progr_finale' || impProgrSource === 'progr_parziale' || impProgrSource === 'somma_mensile');
+      const impFiscDiff = r2(R_tot_eff - R_tot_teor);
 
-      const irpefLordaEffStip = calcIrpefDynamic(R_stip_eff, rule);
-      const detEffStip = calcDetrazioneArt13(R_stip_eff, mesi, rule);
-      const irpefNettaEffStip = Math.max(0, irpefLordaEffStip - detEffStip);
+      // Ripartizione esatta su pesi reali da busta paga:
+      // R_stip (Tab 1) === Partenza Base (Tab 2), e R_stip + R_trasf === R_tot_eff (51.694,29 € al centesimo!)
+      const wOrdStip = lordoOrdTotale > 0 ? (lordoStipOrd / lordoOrdTotale) : 1;
+      const R_stip = r2(R_tot_eff * wOrdStip);
+      const R_trasf = r2(Math.max(0, R_tot_eff - R_stip));
+      const R_stip_eff = R_stip;
+      const R_trasf_eff = R_trasf;
+      const R_tot = R_tot_teor; // Mantenuto per mostrare eventuale confronto con stima formule pura
 
-      const irpefLordaTot = calcIrpefDynamic(R_tot_eff, rule);
-      const detTot = calcDetrazioneArt13(R_tot_eff, mesi, rule);
-      const irpefNettaTot = Math.max(0, irpefLordaTot - detTot);
+      // INPS ancorato al totale reale dei cedolini (es. 5.811,27 € -> aliquota reale effettiva ~9,56%)
+      const inpsTot = hasAnyRealInps ? inpsRealeAnnuo : r2(inpsStipTeor + pdrInpsTeor + inpsTrasfTeor);
+      const wGrossStip = lordoVociTotale > 0 ? (lordoStip / lordoVociTotale) : 1;
+      const inpsStip = r2(inpsTot * wGrossStip);
+      const inpsTrasf = r2(Math.max(0, inpsTot - inpsStip));
+      const pdrInpsTot = lordoStip > 0 ? r2(inpsStip * (pdrTot / lordoStip)) : 0;
+      const inpsStipOrd = r2(Math.max(0, inpsStip - pdrInpsTot));
+      const pdrNettoTot = r2(Math.max(0, pdrTot - pdrInpsTot - pdrTax1Tot));
 
-      const irpefLordaMarg = Math.max(0, irpefLordaTot - irpefLordaEffStip);
-      const perditaDetrazione = Math.max(0, detEffStip - detTot);
-      const irpefNettaMarg = Math.max(0, irpefNettaTot - irpefNettaEffStip);
+      // IRPEF ancorata al totale reale dei cedolini (es. 14.454,42 € = 14.428,54 € ordinaria + 25,88 € PDR 1%)
+      const irpefLordaStip = r2(calcIrpefDynamic(R_stip, rule));
+      const detStip = r2(calcDetrazioneArt13(R_stip, mesi, rule));
+      const irpefNettaStipCalc = r2(Math.max(0, irpefLordaStip - detStip));
+
+      const irpefLordaTot = r2(calcIrpefDynamic(R_tot_eff, rule));
+      const detTot = r2(calcDetrazioneArt13(R_tot_eff, mesi, rule));
+      const irpefNettaTotCalc = r2(Math.max(0, irpefLordaTot - detTot));
+
+      let irpefNettaStipOrd = irpefNettaStipCalc;
+      let irpefNettaMarg = r2(Math.max(0, irpefNettaTotCalc - irpefNettaStipCalc));
+      let irpefLordaMarg = r2(Math.max(0, irpefLordaTot - irpefLordaStip));
+      let perditaDetrazione = r2(Math.max(0, detStip - detTot));
+
+      if (hasAnyRealIrpef) {
+        const irpefOrdReale = r2(Math.max(0, irpefRealeAnnuo - pdrTax1Tot));
+        if (lordoTrasfTass <= 0) {
+          irpefNettaStipOrd = irpefOrdReale;
+          irpefNettaMarg = 0;
+          irpefLordaMarg = 0;
+          perditaDetrazione = 0;
+        } else {
+          // Scala o chiude al centesimo sull'IRPEF ordinaria reale di conguaglio (14.428,54 €)
+          irpefNettaStipOrd = Math.min(irpefOrdReale, irpefNettaStipCalc);
+          irpefNettaMarg = r2(Math.max(0, irpefOrdReale - irpefNettaStipOrd));
+          // Allinea anche il dettaglio IRPEF lorda marg. + perdita detr. così la loro somma = irpefNettaMarg al centesimo
+          const residuoDetr = r2(irpefNettaMarg - irpefLordaMarg);
+          if (residuoDetr >= 0) perditaDetrazione = residuoDetr;
+          else { irpefLordaMarg = irpefNettaMarg; perditaDetrazione = 0; }
+        }
+      }
+
+      const irpefNettaStip = r2(irpefNettaStipOrd + pdrTax1Tot);
+      const scaglioneStip = bracketRateAt(R_stip, rule);
+      const stipBreakdown = getBracketBreakdown(0, R_stip, rule);
       const scaglioneFinale = bracketRateAt(R_tot_eff, rule);
-      const trasfBreakdown = getBracketBreakdown(R_stip_eff, R_tot_eff, rule);
+      const trasfBreakdown = getBracketBreakdown(R_stip, R_tot_eff, rule);
 
-      // Addizionali (Reali da busta oppure % stimata su imponibile fiscale ordinario, mai sul PDR detassato)
-      const addizRealiTot = rows.reduce((s, r) => s + num(r.addizionali_rata), 0);
+      // Addizionali (Reali da busta paga di default, chiuse al centesimo su addizRealeAnnuo)
       const addizPct = (num(rule.regPct) + num(rule.comPct)) / 100;
       let addizStip = 0, addizTrasf = 0;
       if (rule.addizMode === 'stima') {
-        addizStip = R_stip * addizPct;
-        addizTrasf = R_trasf * addizPct;
+        addizStip = r2(R_stip * addizPct);
+        addizTrasf = r2(R_trasf * addizPct);
       } else {
-        const wStip = R_tot > 0 ? R_stip / R_tot : 1;
-        addizStip = addizRealiTot * wStip;
-        addizTrasf = addizRealiTot * (1 - wStip);
+        addizStip = r2(addizRealeAnnuo * wOrdStip);
+        addizTrasf = r2(addizRealeAnnuo - addizStip);
       }
 
-      const trattStip = inpsStip + irpefNettaStip + addizStip;
-      const nettoStip = lordoStip - trattStip;
+      // Totali e Percentuali Effettive Reali (calcolate direttamente dai numeri del cedolino!)
+      const trattStip = r2(inpsStip + irpefNettaStip + addizStip);
+      const nettoStip = r2(lordoStip - trattStip);
       const pctTasseStip = lordoStip > 0 ? (trattStip / lordoStip) * 100 : 0;
+      const inpsStipEffPct = lordoStip > 0 ? (inpsStip / lordoStip) * 100 : 0;
+      const irpefStipEffPct = R_stip > 0 ? (irpefNettaStipOrd / R_stip) * 100 : 0;
 
-      const trattTrasf = inpsTrasf + irpefNettaMarg + addizTrasf;
-      const nettoTrasfTass = lordoTrasfTass - trattTrasf;
-      const nettoTotTrasf = nettoTrasfTass + trasfEsente + rimborso;
+      const trattTrasf = r2(inpsTrasf + irpefNettaMarg + addizTrasf);
+      const nettoTrasfTass = r2(lordoTrasfTass - trattTrasf);
+      const nettoTotTrasf = r2(nettoTrasfTass + trasfEsente + rimborso);
       const aliqMargTrasf = lordoTrasfTass > 0 ? (trattTrasf / lordoTrasfTass) * 100 : 0;
 
-      // --- STAGE 3: COMPLETO (LORDO TOTALE INCLUDE PDR, IMPONIBILE FISCALE ESCLUDE PDR!) ---
-      const altroNetto = rows.reduce((s, r) => s + num(r.altro_netto), 0);
-      const tfrTot = rows.reduce((s, r) => s + num(r.tfr), 0);
-      const tfrMatTot = rows.reduce((s, r) => s + num(r.tfr_maturato ?? (r.leave && r.leave.tfr_maturato)), 0);
-      const lordoOrdTotale = lordoStipOrd + lordoTrasfTass;
-      const lordoTotale = lordoStip + lordoTrasfTass; // lordoStip contiene già pdrTot (nessun doppio conteggio)
-      const inpsTot = inpsStip + inpsTrasf;           // inpsStip contiene già pdrInpsTot
-      const irpefTot = irpefNettaStip + irpefNettaMarg; // irpefNettaStip contiene già pdrTax1Tot
-      const addizTot = addizStip + addizTrasf;
-      const trattTotStim = inpsTot + irpefTot + addizTot;
-      const nettoTotStim = nettoStip + nettoTotTrasf + altroNetto; // nettoStip contiene già pdrNettoTot
+      // --- 5. RIEPILOGO COMPLETO (Tab 1 + Tab 2 chiudono al centesimo con Tab 3!) ---
+      const altroNetto = r2(rows.reduce((s, r) => s + num(r.altro_netto), 0));
+      const tfrTot = r2(rows.reduce((s, r) => s + num(r.tfr), 0));
+      const tfrMatTot = r2(rows.reduce((s, r) => s + num(r.tfr_maturato ?? (r.leave && r.leave.tfr_maturato)), 0));
+
+      const lordoTotale = hasAnyRealLordo ? lordoRealeAnnuo : lordoVociTotale;
+      const irpefTot = r2(irpefNettaStip + irpefNettaMarg);
+      const addizTot = r2(addizStip + addizTrasf);
+      const trattTotStim = r2(inpsTot + irpefTot + addizTot);
+
+      // Per la vista opzionale "Stima Matematica" pura (se l'utente vuole confrontare le formule teoriche col cedolino)
+      const irpefTeorTot = r2(Math.max(0, calcIrpefDynamic(R_tot_teor, rule) - calcDetrazioneArt13(R_tot_teor, mesi, rule)) + pdrTax1Tot);
+      const inpsTeorTot = r2(inpsStipTeor + pdrInpsTeor + inpsTrasfTeor);
+      const addizTeorTot = rule.addizMode === 'stima' ? r2(R_tot_teor * addizPct) : addizRealeAnnuo;
+      const trattPuramenteTeor = r2(inpsTeorTot + irpefTeorTot + addizTeorTot);
+      const nettoPuramenteTeor = r2(lordoVociTotale - trattPuramenteTeor + trasfEsente + rimborso + altroNetto);
+
+      const nettoTotStim = r2(lordoTotale - trattTotStim - tfrTot + trasfEsente + rimborso + altroNetto);
       const inpsPct = lordoTotale > 0 ? (inpsTot / lordoTotale) * 100 : 0;
       const irpefPct = R_tot_eff > 0 ? (irpefTot / R_tot_eff) * 100 : 0;
       const totTrattPct = lordoTotale > 0 ? (trattTotStim / lordoTotale) * 100 : 0;
-      const nettoReale = rows.reduce((s, r) => s + num(r.netto_reale), 0);
+      const nettoReale = r2(rows.reduce((s, r) => s + num(r.netto_reale), 0));
 
-      let lordoRealeAnnuo = 0, inpsRealeAnnuo = 0, irpefRealeAnnuo = 0, addizRealeAnnuo = 0;
-
-      // --- MENSILE ---
+      // --- 6. DETTAGLIO MENSILE (anch'esso basato sui dati reali di ogni cedolino) ---
       let cumRStip = 0, cumRTrasf = 0;
       const monthly = rows.map(r => {
-        const mRalPura = num(r.stipendio_base) + num(r.tredicesima);
-        const mLordoStipOrd = mRalPura + num(r.straordinari) + num(r.bonus_altro);
-        const mPdr = num(r.premio_risultato);
-        const mLordoStip = mLordoStipOrd + mPdr; // Il Lordo mensile somma sempre il PDR!
+        const mRalPura = r2(num(r.stipendio_base) + num(r.tredicesima));
+        const mLordoStipOrd = r2(mRalPura + num(r.straordinari) + num(r.bonus_altro));
+        const mPdr = r2(num(r.premio_risultato));
+        const mLordoStip = r2(mLordoStipOrd + mPdr);
 
-        const mInpsStipOrd = lordoStipOrd > 0 ? inpsStipOrd * (mLordoStipOrd / lordoStipOrd) : 0;
-        const mPdrInps = pdrTot > 0 ? pdrInpsTot * (mPdr / pdrTot) : 0;
-        const mInpsStip = mInpsStipOrd + mPdrInps;
+        const mLordoTrasf = r2(num(r.trasferta_tassata) + num(r.ore_viaggio));
+        const ordPlusTrasf = r2(mLordoStipOrd + mLordoTrasf);
+        const mLordoVoci = r2(mLordoStip + mLordoTrasf);
 
-        // Imponibile IRPEF mensile: ESCLUDE SEMPRE il PDR!
-        const mRStip = Math.max(0, mLordoStipOrd - mInpsStipOrd);
+        const rawLordo = num(r.lordo_reale);
+        const mLordoReale = rawLordo > 0
+          ? r2((mPdr > 0 && rawLordo <= ordPlusTrasf + 2) ? (rawLordo + mPdr) : rawLordo)
+          : mLordoVoci;
+
+        const mHasRealTaxes = (num(r.contributi_reali) > 0 || num(r.irpef_reale) !== 0);
+        const mInpsReale = mHasRealTaxes ? r2(num(r.contributi_reali)) : r2(calcInpsProgressive(0, mLordoVoci, rule));
+
+        // Ripartisce l'INPS reale del mese tra Stipendio (+PDR) e Trasferta in base al peso lordo reale del mese
+        const mWStipGross = mLordoVoci > 0 ? (mLordoStip / mLordoVoci) : 1;
+        const mInpsStip = r2(mInpsReale * mWStipGross);
+        const mInpsTrasf = r2(Math.max(0, mInpsReale - mInpsStip));
+        const mPdrInps = mLordoStip > 0 ? r2(mInpsStip * (mPdr / mLordoStip)) : 0;
+
+        // Imponibile Fiscale reale del mese (da casella ufficiale busta o da voci reali del mese, sempre SENZA PDR)
+        const mImpFiscReale = num(r.imponibile_fiscale_ufficiale) > 0
+          ? r2(num(r.imponibile_fiscale_ufficiale))
+          : r2(Math.max(0, ordPlusTrasf - Math.max(0, mInpsReale - mPdrInps) - (r.azienda === 'LEONARDO' ? num(r.tfr) : 0)));
+
+        // Se l'anno ha Impon.Fisc.Progr. ufficiale (es. 51.694,29 €), i mesi sommano esattamente a R_stip e R_trasf
+        const mWOrdStip = ordPlusTrasf > 0 ? (mLordoStipOrd / ordPlusTrasf) : 1;
+        const mRStip = lordoStipOrd > 0 ? r2(R_stip * (mLordoStipOrd / lordoStipOrd)) : r2(mImpFiscReale * mWOrdStip);
+        const mRTrasf = lordoTrasfTass > 0 ? r2(R_trasf * (mLordoTrasf / lordoTrasfTass)) : r2(Math.max(0, mImpFiscReale - mRStip));
 
         const mPdrTax1 = mPdr > 0
-          ? (num(r.premio_risultato_tax1) > 0 ? num(r.premio_risultato_tax1) : Math.round(Math.max(0, mPdr - mPdrInps) * 0.01 * 100) / 100)
+          ? (num(r.premio_risultato_tax1) > 0 ? r2(num(r.premio_risultato_tax1)) : r2(Math.max(0, mPdr - mPdrInps) * 0.01))
           : 0;
-        const mPdrNetto = Math.max(0, mPdr - mPdrInps - mPdrTax1);
-
-        const mLordoTrasf = num(r.trasferta_tassata) + num(r.ore_viaggio);
-        const mInpsTrasf = lordoTrasfTass > 0 ? inpsTrasf * (mLordoTrasf / lordoTrasfTass) : 0;
-        const mRTrasf = Math.max(0, mLordoTrasf - mInpsTrasf);
+        const mPdrNetto = r2(Math.max(0, mPdr - mPdrInps - mPdrTax1));
 
         let mIrpefStipOrd = 0, mIrpefTrasf = 0;
         if (monthlyMode === 'prorata') {
-          mIrpefStipOrd = R_stip > 0 ? irpefNettaStipOrd * (mRStip / R_stip) : 0;
-          mIrpefTrasf = R_trasf > 0 ? irpefNettaMarg * (mRTrasf / R_trasf) : 0;
+          mIrpefStipOrd = R_stip > 0 ? r2(irpefNettaStipOrd * (mRStip / R_stip)) : 0;
+          mIrpefTrasf = R_trasf > 0 ? r2(irpefNettaMarg * (mRTrasf / R_trasf)) : 0;
         } else {
           const p1 = cumRStip; cumRStip += mRStip;
-          mIrpefStipOrd = Math.max(0, (calcIrpefDynamic(cumRStip, rule) - calcDetrazioneArt13(cumRStip, mesi, rule)) - (calcIrpefDynamic(p1, rule) - calcDetrazioneArt13(p1, mesi, rule)));
-          const t1 = R_stip_eff + cumRTrasf; cumRTrasf += mRTrasf; const t2 = R_stip_eff + cumRTrasf;
-          mIrpefTrasf = Math.max(0, (calcIrpefDynamic(t2, rule) - calcDetrazioneArt13(t2, mesi, rule)) - (calcIrpefDynamic(t1, rule) - calcDetrazioneArt13(t1, mesi, rule)));
+          mIrpefStipOrd = r2(Math.max(0, (calcIrpefDynamic(cumRStip, rule) - calcDetrazioneArt13(cumRStip, mesi, rule)) - (calcIrpefDynamic(p1, rule) - calcDetrazioneArt13(p1, mesi, rule))));
+          const t1 = R_stip + cumRTrasf; cumRTrasf += mRTrasf; const t2 = R_stip + cumRTrasf;
+          mIrpefTrasf = r2(Math.max(0, (calcIrpefDynamic(t2, rule) - calcDetrazioneArt13(t2, mesi, rule)) - (calcIrpefDynamic(t1, rule) - calcDetrazioneArt13(t1, mesi, rule))));
         }
 
-        const mIrpefStip = mIrpefStipOrd + mPdrTax1;
-        const mAddizStip = R_stip > 0 ? addizStip * (mRStip / R_stip) : 0;
-        const mAddizTrasf = R_trasf > 0 ? addizTrasf * (mRTrasf / R_trasf) : 0;
-        const mTrattStip = mInpsStip + mIrpefStip + mAddizStip;
-        const mNettoStip = mLordoStip - mTrattStip;
+        const mIrpefStip = r2(mIrpefStipOrd + mPdrTax1);
+        const mAddizReale = r2(num(r.addizionali_rata));
+        const mAddizStip = R_stip > 0 ? r2(addizStip * (mRStip / R_stip)) : r2(mAddizReale * mWOrdStip);
+        const mAddizTrasf = R_trasf > 0 ? r2(addizTrasf * (mRTrasf / R_trasf)) : r2(Math.max(0, mAddizReale - mAddizStip));
 
-        const mTrattTrasf = mInpsTrasf + mIrpefTrasf + mAddizTrasf;
-        const mNettoTrasfTass = mLordoTrasf - mTrattTrasf;
-        const mNettoTotTrasf = mNettoTrasfTass + num(r.trasferta_esentasse) + num(r.rimborso);
+        const mTrattStip = r2(mInpsStip + mIrpefStip + mAddizStip);
+        const mNettoStip = r2(mLordoStip - mTrattStip);
 
-        const mLordoTot = mLordoStip + mLordoTrasf; // mLordoStip include già mPdr
-        const mInpsTot = mInpsStip + mInpsTrasf;     // mInpsStip include già mPdrInps
-        const mIrpefTot = mIrpefStip + mIrpefTrasf; // mIrpefStip include già mPdrTax1
-        const mTrattTot = mTrattStip + mTrattTrasf;
-        const mNettoTotStim = mNettoStip + mNettoTotTrasf + num(r.altro_netto);
-        const mRTot = mRStip + mRTrasf;             // Imponibile fiscale mensile SENZA mPdr!
+        const mTrattTrasf = r2(mInpsTrasf + mIrpefTrasf + mAddizTrasf);
+        const mNettoTrasfTass = r2(mLordoTrasf - mTrattTrasf);
+        const mNettoTotTrasf = r2(mNettoTrasfTass + num(r.trasferta_esentasse) + num(r.rimborso));
 
-        // Valori Reali del singolo cedolino: se lordo_reale era stato inserito a mano senza PDR, somma mPdr senza mai duplicarlo
-        const rawLordo = num(r.lordo_reale);
-        const ordPlusTrasf = mLordoStipOrd + mLordoTrasf;
-        const mLordoReale = rawLordo > 0
-          ? ((mPdr > 0 && rawLordo <= ordPlusTrasf + 2) ? (rawLordo + mPdr) : rawLordo)
-          : mLordoTot;
-        const mHasRealTaxes = (num(r.contributi_reali) > 0 || num(r.irpef_reale) !== 0);
-        const mInpsReale = mHasRealTaxes ? num(r.contributi_reali) : mInpsTot;
-        const mIrpefReale = mHasRealTaxes ? num(r.irpef_reale) : mIrpefTot;
-        const mAddizReale = num(r.addizionali_rata);
-        const mTrattReali = mInpsReale + mIrpefReale + mAddizReale;
-        // Imponibile Fiscale reale del mese: ESCLUDE SEMPRE il PDR!
-        const mImpFiscReale = num(r.imponibile_fiscale_ufficiale) > 0
-          ? num(r.imponibile_fiscale_ufficiale)
-          : Math.max(0, ordPlusTrasf - Math.max(0, mInpsReale - mPdrInps) - num(r.tfr));
-
-        lordoRealeAnnuo += mLordoReale;
-        inpsRealeAnnuo += mInpsReale;
-        irpefRealeAnnuo += mIrpefReale;
-        addizRealeAnnuo += mAddizReale;
+        const mLordoTot = mLordoReale;
+        const mInpsTot = mInpsReale;
+        const mIrpefReale = mHasRealTaxes ? r2(num(r.irpef_reale)) : r2(mIrpefStip + mIrpefTrasf);
+        const mIrpefTot = mIrpefReale;
+        const mTrattReali = r2(mInpsReale + mIrpefReale + mAddizReale);
+        const mTrattTot = mTrattReali;
+        const mNettoTotStim = r2(mLordoTot - mTrattTot - num(r.tfr) + num(r.trasferta_esentasse) + num(r.rimborso) + num(r.altro_netto));
+        const mRTot = mImpFiscReale;
 
         return {
           raw: r,
@@ -1582,17 +1656,19 @@
         };
       });
 
-      const trattRealiAnnuo = inpsRealeAnnuo + irpefRealeAnnuo + addizRealeAnnuo;
+      const trattRealiAnnuo = r2(inpsRealeAnnuo + irpefRealeAnnuo + addizRealeAnnuo);
 
       return {
         year, rule, mesi, aziende,
-        base, tred, ralPura, stra, bonus, lordoStipOrd, lordoStip, inpsStipOrd, inpsStip, R_stip, R_stip_eff,
-        irpefNettaStipOrd, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
+        base, tred, ralPura, stra, bonus, lordoStipOrd, lordoStip, inpsStipOrd, inpsStip, R_stip, R_stip_eff, R_stip_teor,
+        irpefNettaStipOrd, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, inpsStipEffPct, irpefStipEffPct, stipBreakdown,
         pdrTot, pdrInpsTot, pdrTax1Tot, pdrNettoTot,
-        trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_trasf_eff, R_tot, R_tot_eff, lastImpProgr, impFiscDiff, hasOfficialImp, impProgrSource,
+        trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_trasf_eff, R_trasf_teor, R_tot, R_tot_eff, R_tot_teor, lastImpProgr, impFiscDiff, hasOfficialImp, impProgrSource,
         irpefLordaMarg, perditaDetrazione, irpefNettaMarg, addizTrasf, trattTrasf, nettoTrasfTass, nettoTotTrasf, aliqMargTrasf, scaglioneFinale, trasfBreakdown,
-        altroNetto, tfrTot, tfrMatTot, impFiscUffTot, lordoOrdTotale, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
-        lordoRealeAnnuo, inpsRealeAnnuo, irpefRealeAnnuo, addizRealeAnnuo, trattRealiAnnuo,
+        altroNetto, tfrTot, tfrMatTot, impFiscUffTot, lordoOrdTotale, lordoVociTotale, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim,
+        inpsTeorTot, irpefTeorTot, addizTeorTot, trattPuramenteTeor, nettoPuramenteTeor,
+        inpsPct, irpefPct, totTrattPct, nettoReale,
+        lordoRealeAnnuo, inpsRealeAnnuo, irpefRealeAnnuo, addizRealeAnnuo, trattRealiAnnuo, hasAnyRealInps, hasAnyRealIrpef,
         monthly
       };
     }
@@ -1649,10 +1725,12 @@
 
     function renderAll() {
       const r = getRuleForYear(selectedYear);
+      const ymHdr = computeYearModel(selectedYear);
       const ratesStr = r.brackets.map(b => b.rate + '%').join('/');
+      const realInpsStr = ymHdr.hasAnyRealInps ? `${fmtPct(ymHdr.inpsPct)} reale` : `${r.inpsRate}%`;
       document.getElementById('headerRulePill').innerHTML = `
-        <span class="font-bold text-indigo-600">Regole ${selectedYear}:</span>
-        <span>IRPEF ${ratesStr}</span> · <span>INPS ${r.inpsRate}%</span> · <span>Addiz: ${r.addizMode === 'reali' ? 'Reali' : (r.regPct + r.comPct).toFixed(2) + '%'}</span>
+        <span class="font-bold text-indigo-600">Dati ${selectedYear}:</span>
+        <span>Scaglioni ${ratesStr}</span> · <span>INPS <strong>${realInpsStr}</strong></span> · <span>IRPEF eff. <strong>${fmtPct(ymHdr.irpefPct)}</strong></span>
       `;
       document.querySelectorAll('.lbl-year').forEach(el => el.textContent = selectedYear);
       document.querySelectorAll('.mmode-btn').forEach(btn => {
@@ -1703,14 +1781,14 @@
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF Stipendio (no PDR)</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
+          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile Fiscale Stipendio (no PDR)</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.R_stip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `PDR escluso da Imp. Fiscale (Tax 1%: ${fmtEuro(m.pdrTax1Tot)})` : 'Partenza esatta per Tab 2 Trasferta'}</div>
+          <div class="text-[11px] text-slate-500 mt-1">✓ Identico a Partenza Tab 2 (chiude a ${fmtEuro(m.R_tot_eff)})</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Trattenute Stipendio${m.pdrTot > 0 ? ' + PDR' : ''}</div>
+          <div class="text-xs text-slate-500">Trattenute Reali Stipendio${m.pdrTot > 0 ? ' + PDR' : ''}</div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtEuro(m.trattStip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Aliq. eff.: ${fmtPct(m.pctTasseStip)} · IRPEF: ${fmtEuro(m.irpefNettaStipOrd)}${m.pdrTax1Tot > 0 ? ` + 1%: ${fmtEuro(m.pdrTax1Tot)}` : ''}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Tot. <strong>${fmtPct(m.pctTasseStip)}</strong> · INPS ${fmtPct(m.inpsStipEffPct)} · IRPEF ${fmtPct(m.irpefStipEffPct)}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs text-slate-500">Netto Stimato Stipendio${m.pdrTot > 0 ? ' + PDR' : ''}</div>
@@ -1840,12 +1918,12 @@
 
       document.getElementById('continuityBanner-trasferta').innerHTML = `
         <div class="text-xs sm:text-sm text-slate-700 flex flex-wrap items-center gap-2 tabular-nums">
-          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Continuità Scaglioni ${selectedYear}</span>
-          <span>Base RAL${m.hasOfficialImp ? ' (netto deduz. busta)' : ''}: <strong class="text-indigo-700">${fmtEuro(m.R_stip_eff)}</strong> (${m.scaglioneStip}%)</span>
-          <span>→</span>
-          <span>+ Imp. Trasf. &amp; Viaggio: <strong class="text-amber-600">+${fmtEuro(m.R_trasf_eff)}</strong></span>
-          <span>→</span>
-          <span>Imponibile Fiscale Totale: <strong class="text-slate-900">${fmtEuro(m.R_tot_eff)}</strong> (${m.scaglioneFinale}%)${m.hasOfficialImp ? ` <span class="text-[11px] text-emerald-700 font-semibold">✓ Ufficiale Cedolino</span> <span class="text-[11px] text-slate-400">(stima formule: ${fmtEuro(m.R_tot)})</span>` : ''}</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Continuità Reale Busta Paga ${selectedYear}</span>
+          <span>Partenza Stipendio (Tab 1): <strong class="text-indigo-700">${fmtEuro(m.R_stip)}</strong> (${m.scaglioneStip}%)</span>
+          <span>+</span>
+          <span>Imp. Fiscale Trasf. &amp; Viaggio: <strong class="text-amber-600">${fmtEuro(m.R_trasf)}</strong></span>
+          <span>=</span>
+          <span>Impon. Fisc. Progr. Cedolino: <strong class="text-slate-900">${fmtEuro(m.R_tot_eff)}</strong> (${m.scaglioneFinale}%)${m.hasOfficialImp ? ` <span class="text-[11px] text-emerald-700 font-semibold">✓ Quadratura al centesimo</span>` : ''}</span>
         </div>
         <div class="relative h-6 bg-slate-100 rounded-full overflow-hidden flex">
           <div class="h-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white px-2 truncate" style="width:${wStip}%">RAL</div>
@@ -1972,15 +2050,15 @@
       const useImp = completoBaseMode === 'imponibile_irpef';
       const isReal = completoSourceMode === 'cedolino';
       const m = computeYearModel(selectedYear);
-      const delta = m.nettoReale - m.nettoTotStim;
+      const delta = m.nettoReale - (isReal ? m.nettoTotStim : m.nettoPuramenteTeor);
       const baseLbl = useImp ? 'su Impon. Fiscale' : 'su Lordo Tot.';
 
-      const lordoVal = isReal ? m.lordoRealeAnnuo : m.lordoTotale;
-      const impVal = isReal ? m.R_tot_eff : m.R_tot;
-      const inpsVal = isReal ? m.inpsRealeAnnuo : m.inpsTot;
-      const irpefVal = isReal ? m.irpefRealeAnnuo : m.irpefTot;
-      const addizVal = isReal ? m.addizRealeAnnuo : m.addizTot;
-      const trattVal = isReal ? m.trattRealiAnnuo : m.trattTotStim;
+      const lordoVal = isReal ? m.lordoRealeAnnuo : m.lordoVociTotale;
+      const impVal = isReal ? m.R_tot_eff : m.R_tot_teor;
+      const inpsVal = isReal ? m.inpsRealeAnnuo : m.inpsTeorTot;
+      const irpefVal = isReal ? m.irpefRealeAnnuo : m.irpefTeorTot;
+      const addizVal = isReal ? m.addizRealeAnnuo : m.addizTeorTot;
+      const trattVal = isReal ? m.trattRealiAnnuo : m.trattPuramenteTeor;
       const denomVal = useImp ? impVal : lordoVal;
 
       const effInpsPct = denomVal > 0 ? (inpsVal / denomVal) * 100 : 0;
@@ -1988,7 +2066,7 @@
       const effTotPct = denomVal > 0 ? (trattVal / denomVal) * 100 : 0;
 
       const impNote = m.impProgrSource === 'progr_finale'
-        ? `✓ Da Pag. 3 Cedolino (stima: ${fmtEuro(m.R_tot)})`
+        ? `✓ Da Pag. 3 Cedolino (${fmtEuro(m.R_stip)} + ${fmtEuro(m.R_trasf)})`
         : m.impProgrSource === 'progr_parziale'
           ? `Progr. parziale + mesi succ. (ricarica Dic. per finale)`
           : m.impProgrSource === 'somma_mensile'
