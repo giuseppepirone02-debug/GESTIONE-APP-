@@ -174,17 +174,18 @@
                 <th class="px-2 py-3 text-center">Mesi</th>
                 <th class="px-3 py-3 text-right">Base</th>
                 <th class="px-3 py-3 text-right">13ª</th>
+                <th class="px-3 py-3 text-right text-indigo-700">RAL (Base+13ª)</th>
                 <th class="px-3 py-3 text-right">Straord.</th>
                 <th class="px-3 py-3 text-right">Bonus</th>
                 <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
-                <th class="px-3 py-3 text-right">Lordo RAL</th>
+                <th class="px-3 py-3 text-right">Lordo Stip.</th>
                 <th class="px-3 py-3 text-right">INPS</th>
                 <th class="px-3 py-3 text-right">Imp. IRPEF</th>
                 <th class="px-3 py-3 text-right">IRPEF Netta</th>
                 <th class="px-3 py-3 text-right">Addiz.</th>
                 <th class="px-3 py-3 text-right">Tot. Tratt.</th>
                 <th class="px-3 py-3 text-center">Scaglione</th>
-                <th class="px-3 py-3 text-right">Netto RAL</th>
+                <th class="px-3 py-3 text-right">Netto Stip.</th>
               </tr>
             </thead>
             <tbody id="annualTable-stipendio" class="divide-y divide-slate-100 tabular-nums"></tbody>
@@ -214,15 +215,16 @@
                 <th class="px-3 py-3">Mese</th>
                 <th class="px-3 py-3 text-right">Base</th>
                 <th class="px-3 py-3 text-right">13ª</th>
+                <th class="px-3 py-3 text-right text-indigo-700">RAL (Base+13ª)</th>
                 <th class="px-3 py-3 text-right">Straord.</th>
                 <th class="px-3 py-3 text-right">Bonus</th>
                 <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
-                <th class="px-3 py-3 text-right">Lordo RAL</th>
+                <th class="px-3 py-3 text-right">Lordo Stip.</th>
                 <th class="px-3 py-3 text-right">INPS</th>
                 <th class="px-3 py-3 text-right">Imp. IRPEF</th>
                 <th class="px-3 py-3 text-right">IRPEF Netta</th>
                 <th class="px-3 py-3 text-right">Addiz.</th>
-                <th class="px-3 py-3 text-right">Netto RAL</th>
+                <th class="px-3 py-3 text-right">Netto Stip.</th>
                 <th class="px-3 py-3 text-right">Azioni</th>
               </tr>
             </thead>
@@ -1357,9 +1359,10 @@
       // --- STAGE 1: STIPENDIO (RAL + PDR NEL LORDO, MA PDR ESCLUSO DA IMPONIBILE FISCALE!) ---
       const base = rows.reduce((s, r) => s + num(r.stipendio_base), 0);
       const tred = rows.reduce((s, r) => s + num(r.tredicesima), 0);
+      const ralPura = base + tred; // RAL pura = solo Stipendio Base + 13ª Mensilità
       const stra = rows.reduce((s, r) => s + num(r.straordinari), 0);
       const bonus = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
-      const lordoStipOrd = base + tred + stra + bonus;
+      const lordoStipOrd = ralPura + stra + bonus;
 
       // Premio di Produzione / Risultato (V_LD42): entra nel LORDO e paga INPS + Tax 1%, ma NON entra in Imponibile Fiscale IRPEF
       const pdrTot = rows.reduce((s, r) => s + num(r.premio_risultato), 0);
@@ -1496,7 +1499,8 @@
       // --- MENSILE ---
       let cumRStip = 0, cumRTrasf = 0;
       const monthly = rows.map(r => {
-        const mLordoStipOrd = num(r.stipendio_base) + num(r.tredicesima) + num(r.straordinari) + num(r.bonus_altro);
+        const mRalPura = num(r.stipendio_base) + num(r.tredicesima);
+        const mLordoStipOrd = mRalPura + num(r.straordinari) + num(r.bonus_altro);
         const mPdr = num(r.premio_risultato);
         const mLordoStip = mLordoStipOrd + mPdr; // Il Lordo mensile somma sempre il PDR!
 
@@ -1567,7 +1571,7 @@
 
         return {
           raw: r,
-          mLordoStipOrd, mPdr, mPdrTax1, mPdrNetto,
+          mRalPura, mLordoStipOrd, mPdr, mPdrTax1, mPdrNetto,
           mLordoStip, mInpsStip, mRStip, mIrpefStip, mAddizStip, mTrattStip, mNettoStip,
           mLordoTrasf, mInpsTrasf, mRTrasf, mIrpefTrasf, mAddizTrasf, mTrattTrasf, mNettoTrasfTass, mNettoTotTrasf,
           mLordoTot, mInpsPct: mLordoTot > 0 ? (mInpsTot / mLordoTot) * 100 : 0,
@@ -1582,7 +1586,7 @@
 
       return {
         year, rule, mesi, aziende,
-        base, tred, stra, bonus, lordoStipOrd, lordoStip, inpsStipOrd, inpsStip, R_stip, R_stip_eff,
+        base, tred, ralPura, stra, bonus, lordoStipOrd, lordoStip, inpsStipOrd, inpsStip, R_stip, R_stip_eff,
         irpefNettaStipOrd, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
         pdrTot, pdrInpsTot, pdrTax1Tot, pdrNettoTot,
         trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_trasf_eff, R_tot, R_tot_eff, lastImpProgr, impFiscDiff, hasOfficialImp, impProgrSource,
@@ -1689,12 +1693,17 @@
 
       document.getElementById('kpi-stipendio').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">${m.pdrTot > 0 ? `Lordo Stipendio + PDR (${selectedYear})` : `Lordo Stipendio RAL (${selectedYear})`}</div>
+          <div class="text-xs text-slate-500">${m.pdrTot > 0 ? `Lordo Stipendio + PDR (${selectedYear})` : `Lordo Stipendio (${selectedYear})`}</div>
           <div class="text-2xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoStip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `RAL: ${fmtEuro(m.lordoStipOrd)} + <strong class="text-teal-700">PDR: ${fmtEuro(m.pdrTot)}</strong>` : `Base+13ª: ${fmtEuro(m.base + m.tred)} · Str: ${fmtEuro(m.stra)}`}</div>
+          <div class="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] tabular-nums">
+            <div class="flex justify-between gap-1"><span class="text-slate-500">RAL (Base+13ª):</span><strong class="text-slate-800">${fmtEuro(m.ralPura)}</strong></div>
+            <div class="flex justify-between gap-1"><span class="text-slate-500">Straordinari:</span><strong class="text-amber-700">${fmtEuro(m.stra)}</strong></div>
+            <div class="flex justify-between gap-1"><span class="text-slate-500">Bonus:</span><strong class="text-indigo-700">${fmtEuro(m.bonus)}</strong></div>
+            <div class="flex justify-between gap-1"><span class="text-slate-500">PDR (1%):</span><strong class="text-teal-700">${m.pdrTot > 0 ? fmtEuro(m.pdrTot) : '€ 0,00'}</strong></div>
+          </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL (no PDR)</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
+          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF Stipendio (no PDR)</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.R_stip)}</div>
           <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `PDR escluso da Imp. Fiscale (Tax 1%: ${fmtEuro(m.pdrTax1Tot)})` : 'Partenza esatta per Tab 2 Trasferta'}</div>
         </div>
@@ -1745,6 +1754,7 @@
             <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.base)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.tred)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700 bg-indigo-50/40">${fmtEuro(ym.ralPura)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.stra)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.bonus)}</td>
             <td class="px-3 py-2.5 text-right font-semibold text-teal-700">${ym.pdrTot > 0 ? fmtEuro(ym.pdrTot) : '—'}</td>
@@ -1769,6 +1779,7 @@
             <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
             <td class="px-3 py-2 text-right">${cell('stipendio_base', x.raw.stipendio_base)}</td>
             <td class="px-3 py-2 text-right">${cell('tredicesima', x.raw.tredicesima)}</td>
+            <td class="px-3 py-2 text-right font-bold text-indigo-700 bg-indigo-50/30">${fmtEuro(x.mRalPura)}</td>
             <td class="px-3 py-2 text-right">${cell('straordinari', x.raw.straordinari)}</td>
             <td class="px-3 py-2 text-right">${cell('bonus_altro', x.raw.bonus_altro)}</td>
             <td class="px-3 py-2 text-right text-teal-700 font-semibold">${isEx ? cell('premio_risultato', x.raw.premio_risultato || 0) : (x.mPdr > 0 ? fmtEuro(x.mPdr) : '—')}</td>
@@ -1791,6 +1802,7 @@
           <td class="px-3 py-2.5">TOTALE (${m.mesi}m)</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.base)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.tred)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.ralPura)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.stra)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.bonus)}</td>
           <td class="px-3 py-2.5 text-right text-teal-700">${m.pdrTot > 0 ? fmtEuro(m.pdrTot) : '—'}</td>
@@ -2108,7 +2120,10 @@
             <th class="px-3 py-3">Anno</th>
             <th class="px-3 py-3">Azienda</th>
             <th class="px-2 py-3 text-center">Mesi</th>
-            <th class="px-3 py-3 text-right">Lordo Stip.+PDR</th>
+            <th class="px-3 py-3 text-right">RAL (Base+13ª)</th>
+            <th class="px-3 py-3 text-right">Straord.</th>
+            <th class="px-3 py-3 text-right">Bonus</th>
+            <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
             <th class="px-3 py-3 text-right">Trasf.+Viag.</th>
             <th class="px-3 py-3 text-right">Lordo Tot.</th>
             <th class="px-3 py-3 text-right text-indigo-700">Impon. Fisc.</th>
@@ -2131,7 +2146,10 @@
               <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
               <td class="px-3 py-2.5 text-[11px] font-semibold">${ym.aziende}</td>
               <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
-              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoStip)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold">${fmtEuro(ym.ralPura)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.stra)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.bonus)}</td>
+              <td class="px-3 py-2.5 text-right text-teal-700 font-semibold">${ym.pdrTot > 0 ? fmtEuro(ym.pdrTot) : '—'}</td>
               <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoTrasfTass)}</td>
               <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoTotale)}</td>
               <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.R_tot_eff)}</td>
@@ -3660,11 +3678,11 @@
       const years = getSortedYears();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
-        return { Anno: y, Azienda: ym.aziende, Mesi: ym.mesi, Lordo_RAL_Ord: ym.lordoStipOrd, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, Lordo_Trasf_Viag: ym.lordoTrasfTass, Lordo_Tot_Tassabile: ym.lordoTotale, Imponibile_Fiscale_NoPDR: Number(ym.R_tot_eff.toFixed(2)), Esentasse_Rimb: ym.trasfEsente + ym.rimborso, INPS_Pct: Number(ym.inpsPct.toFixed(2)), IRPEF_Pct: Number(ym.irpefPct.toFixed(2)), Tot_Tratt_Pct: Number(ym.totTrattPct.toFixed(2)), Netto_Stimato: Number(ym.nettoTotStim.toFixed(2)), Netto_Reale: ym.nettoReale };
+        return { Anno: y, Azienda: ym.aziende, Mesi: ym.mesi, RAL_Pura_Base_13a: ym.ralPura, Straordinari: ym.stra, Bonus: ym.bonus, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, Lordo_Trasf_Viag: ym.lordoTrasfTass, Lordo_Tot_Tassabile: ym.lordoTotale, Imponibile_Fiscale_NoPDR: Number(ym.R_tot_eff.toFixed(2)), Esentasse_Rimb: ym.trasfEsente + ym.rimborso, INPS_Pct: Number(ym.inpsPct.toFixed(2)), IRPEF_Pct: Number(ym.irpefPct.toFixed(2)), Tot_Tratt_Pct: Number(ym.totTrattPct.toFixed(2)), Netto_Stimato: Number(ym.nettoTotStim.toFixed(2)), Netto_Reale: ym.nettoReale };
       })), 'Riepilogo_Completo');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
-        return { Anno: y, Base: ym.base, Tredicesima: ym.tred, Straordinari: ym.stra, Bonus: ym.bonus, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, INPS: Number(ym.inpsStip.toFixed(2)), Imp_IRPEF_NoPDR: Number(ym.R_stip.toFixed(2)), IRPEF_Netta_e_1pct: Number(ym.irpefNettaStip.toFixed(2)), Netto_Stip_e_PDR: Number(ym.nettoStip.toFixed(2)) };
+        return { Anno: y, Base: ym.base, Tredicesima: ym.tred, RAL_Pura_Base_13a: ym.ralPura, Straordinari: ym.stra, Bonus: ym.bonus, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, INPS: Number(ym.inpsStip.toFixed(2)), Imp_IRPEF_NoPDR: Number(ym.R_stip.toFixed(2)), IRPEF_Netta_e_1pct: Number(ym.irpefNettaStip.toFixed(2)), Netto_Stip_e_PDR: Number(ym.nettoStip.toFixed(2)) };
       })), 'Stipendio_RAL');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
