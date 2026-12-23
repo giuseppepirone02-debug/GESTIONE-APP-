@@ -176,6 +176,7 @@
                 <th class="px-3 py-3 text-right">13ª</th>
                 <th class="px-3 py-3 text-right">Straord.</th>
                 <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
                 <th class="px-3 py-3 text-right">Lordo RAL</th>
                 <th class="px-3 py-3 text-right">INPS</th>
                 <th class="px-3 py-3 text-right">Imp. IRPEF</th>
@@ -215,6 +216,7 @@
                 <th class="px-3 py-3 text-right">13ª</th>
                 <th class="px-3 py-3 text-right">Straord.</th>
                 <th class="px-3 py-3 text-right">Bonus</th>
+                <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
                 <th class="px-3 py-3 text-right">Lordo RAL</th>
                 <th class="px-3 py-3 text-right">INPS</th>
                 <th class="px-3 py-3 text-right">Imp. IRPEF</th>
@@ -312,10 +314,17 @@
     <section id="view-completo" class="hidden space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
         <div>
-          <h2 class="font-bold text-sm sm:text-base text-slate-900">Riepilogo Completo — Stipendio + Trasferta &amp; Viaggio</h2>
-          <p class="text-xs text-slate-500"><strong>Lordo Totale</strong> = solo imponibile tassabile (Esentasse e Rimborsi sempre esclusi dal lordo e sommati solo al netto).</p>
+          <h2 class="font-bold text-sm sm:text-base text-slate-900">Riepilogo Completo — Dati Ufficiali Cedolino &amp; Confronto Stime</h2>
+          <p class="text-xs text-slate-500">Mostra di default i <strong>valori reali estratti dalle buste paga</strong> (Lordo, Impon. Fisc. Progr., INPS, IRPEF, Addizionali e Netto). Esentasse e Rimborsi sempre esclusi dal lordo.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">
+            <span>Fonte:</span>
+            <select id="completoSourceSelect" onchange="setCompletoSourceMode(this.value)" class="bg-transparent font-bold text-emerald-800 outline-none cursor-pointer">
+              <option value="cedolino">📄 Dati Reali Cedolino</option>
+              <option value="stima">🧮 Stima Matematica</option>
+            </select>
+          </label>
           <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
             <span>Base %:</span>
             <select id="completoBaseSelect" onchange="setCompletoBaseMode(this.value)" class="bg-transparent font-bold text-indigo-700 outline-none cursor-pointer">
@@ -328,7 +337,7 @@
       </div>
 
       <!-- 5 KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="kpi-completo"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4" id="kpi-completo"></div>
 
       <!-- 2 Charts -->
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -350,24 +359,7 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="px-3 py-3">Anno</th>
-                <th class="px-3 py-3">Azienda</th>
-                <th class="px-2 py-3 text-center">Mesi</th>
-                <th class="px-3 py-3 text-right">Lordo RAL</th>
-                <th class="px-3 py-3 text-right">Trasf.+Viag.</th>
-                <th class="px-3 py-3 text-right">Lordo Tot.</th>
-                <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
-                <th class="px-3 py-3 text-right">Tot. Tratt.</th>
-                <th class="px-3 py-3 text-right">INPS %</th>
-                <th class="px-3 py-3 text-right">IRPEF %</th>
-                <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
-                <th class="px-3 py-3 text-right">Netto Stim.</th>
-                <th class="px-3 py-3 text-right">Netto Reale</th>
-                <th class="px-3 py-3 text-right">Delta Δ</th>
-              </tr>
-            </thead>
+<thead id="annualHead-completo" class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200"></thead>
             <tbody id="annualTable-completo" class="divide-y divide-slate-100 tabular-nums"></tbody>
           </table>
         </div>
@@ -380,20 +372,7 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="px-3 py-3">Mese</th>
-                <th class="px-3 py-3">Azienda</th>
-                <th class="px-3 py-3 text-right">Lordo Tot.</th>
-                <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
-                <th class="px-3 py-3 text-right">INPS %</th>
-                <th class="px-3 py-3 text-right">IRPEF %</th>
-                <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
-                <th class="px-3 py-3 text-right">Netto Stim.</th>
-                <th class="px-3 py-3 text-right">Netto Reale</th>
-                <th class="px-3 py-3 text-right">TFR</th>
-              </tr>
-            </thead>
+<thead id="monthlyHead-completo" class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200"></thead>
             <tbody id="monthlyTable-completo" class="divide-y divide-slate-100 tabular-nums"></tbody>
             <tfoot id="monthlyFoot-completo" class="bg-slate-50 font-bold border-t-2 border-slate-200 tabular-nums"></tfoot>
           </table>
@@ -637,6 +616,7 @@
           <span class="text-slate-500 font-semibold">Preset rapidi per l'anno <strong id="lblRulesYear">2026</strong>:</span>
           <button onclick="applyYearBracketPreset('2024')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-semibold">Preset 2024-25 (23/35/43%)</button>
           <button onclick="applyYearBracketPreset('2026')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-semibold">Preset 2026 (23/33/43%)</button>
+          <button onclick="applyYearBracketPreset('2027')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 font-bold">Preset 2027 Bilancio (23/33/43% + Cuneo)</button>
         </div>
 
         <!-- Dynamic IRPEF Brackets Table -->
@@ -693,6 +673,10 @@
               <label class="block"><span class="text-slate-500">Quota Var. 2 (€)</span><input id="r_detVar2" type="number" oninput="updateCurrentYearRule('detVar2', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold" /></label>
               <label class="block"><span class="text-slate-500">Azzeramento (€)</span><input id="r_detS3" type="number" oninput="updateCurrentYearRule('detS3', this.value)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold" /></label>
             </div>
+            <label class="flex items-center justify-between pt-2 border-t border-slate-200/80 cursor-pointer" title="L. 207/2024 strutturale 2025-2027: +1.000 € tra 20k e 32k con decalage fino a 40k (0 € oltre 40k)">
+              <span class="font-semibold text-indigo-800 text-[11px]">Ulteriore Detr. Cuneo (20k–40k, max 1.000€)</span>
+              <input id="r_cuneoDetOn" type="checkbox" onchange="updateCurrentYearRule('cuneoDetOn', this.checked)" class="w-4 h-4 rounded text-indigo-600" />
+            </label>
           </div>
 
           <!-- Addizionali -->
@@ -911,6 +895,16 @@
               <label class="block"><span>13ª Mensilità (€)</span><input id="f_tredicesima" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
               <label class="block"><span>Straordinari (€)</span><input id="f_straordinari" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
               <label class="block"><span>Bonus / Altro Lordo (€)</span><input id="f_bonus_altro" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+              <div class="pt-1.5 border-t border-teal-200/80 grid grid-cols-3 gap-1.5">
+                <label class="block col-span-2">
+                  <span class="text-teal-800 font-bold">Premio Prod. / PDR (€)</span>
+                  <input id="f_premio_risultato" type="number" step="0.01" oninput="onPdrFormInput()" placeholder="V_LD42 (NO IRPEF ord.)" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-teal-300 bg-teal-50/50 font-bold text-teal-900" />
+                </label>
+                <label class="block">
+                  <span class="text-teal-800 font-bold">Tax 1% (€)</span>
+                  <input id="f_premio_risultato_tax1" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-teal-300 bg-white font-semibold text-teal-900" />
+                </label>
+              </div>
             </div>
             <div class="rounded-2xl border border-amber-200 bg-amber-50/30 p-3.5 space-y-2">
               <h4 class="font-bold text-amber-800 uppercase">2. Trasferta &amp; Viaggio</h4>
@@ -922,14 +916,16 @@
             <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
               <h4 class="font-bold text-slate-700 uppercase">3. Riscontro Busta</h4>
               <div class="grid grid-cols-2 gap-2">
-                <label class="block"><span>Netto Reale</span><input id="f_netto_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-emerald-300 bg-white font-bold" /></label>
-                <label class="block"><span>Lordo Reale</span><input id="f_lordo_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
-                <label class="block"><span>INPS Reale</span><input id="f_contributi_reali" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
-                <label class="block"><span>IRPEF Reale</span><input id="f_irpef_reale" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+                <label class="block"><span>Netto Reale</span><input id="f_netto_reale" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-emerald-300 bg-white font-bold" /></label>
+                <label class="block"><span>Lordo Reale</span><input id="f_lordo_reale" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+                <label class="block"><span>INPS Reale</span><input id="f_contributi_reali" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+                <label class="block"><span>IRPEF Reale</span><input id="f_irpef_reale" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
                 <label class="block"><span>Addiz. Rata</span><input id="f_addizionali_rata" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
-                <label class="block"><span>TFR / Fondo</span><input id="f_tfr" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+                <label class="block"><span>TFR / COMETA</span><input id="f_tfr" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+                <label class="block"><span class="text-indigo-700 font-semibold">Imp. Fisc. Mese</span><input id="f_imponibile_fiscale_ufficiale" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-indigo-200 bg-white font-semibold text-indigo-900" /></label>
+                <label class="block"><span class="text-indigo-700 font-bold">Impon. Fisc. Progr.</span><input id="f_imponibile_fiscale_progr" type="number" step="0.01" oninput="updateFormLivePreview()" placeholder="Da Pag. 3" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50/40 font-bold text-indigo-900" /></label>
               </div>
-              <label class="block"><span>Altro Netto</span><input id="f_altro_netto" type="number" step="0.01" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
+              <label class="block"><span>Altro Netto</span><input id="f_altro_netto" type="number" step="0.01" oninput="updateFormLivePreview()" class="mt-0.5 w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold" /></label>
             </div>
           </div>
 
@@ -995,7 +991,7 @@
             </div>
           </details>
 
-          <div id="formLivePreview" class="rounded-2xl bg-slate-900 text-white p-4 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div id="formLivePreview" class="rounded-2xl bg-slate-900 text-white p-4 text-xs grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         </div>
       </div>
 
@@ -1043,7 +1039,7 @@
     const INITIAL_RECORDS = [];
     const DEFAULT_SAVINGS = [];
 
-    function makeYearRule(brackets) {
+    function makeYearRule(brackets, extra = {}) {
       return {
         brackets,
         inpsRate: 9.49,
@@ -1053,9 +1049,11 @@
         detS1: 15000, detImp1: 1955,
         detS2: 28000, detBase2: 1910, detVar2: 1190,
         detS3: 50000,
+        cuneoDetOn: false,
         addizMode: 'reali', // 'reali' | 'stima'
         regPct: 1.73,
-        comPct: 0.80
+        comPct: 0.80,
+        ...extra
       };
     }
 
@@ -1088,17 +1086,17 @@
         { from: 0, to: 28000, rate: 23 },
         { from: 28000, to: 50000, rate: 35 },
         { from: 50000, to: null, rate: 43 }
-      ]),
+      ], { cuneoDetOn: true }),
       2026: makeYearRule([
         { from: 0, to: 28000, rate: 23 },
         { from: 28000, to: 50000, rate: 33 },
         { from: 50000, to: null, rate: 43 }
-      ]),
+      ], { cuneoDetOn: true }),
       2027: makeYearRule([
         { from: 0, to: 28000, rate: 23 },
         { from: 28000, to: 50000, rate: 33 },
         { from: 50000, to: null, rate: 43 }
-      ])
+      ], { cuneoDetOn: true })
     };
 
     const DEFAULT_SIM = {
@@ -1144,6 +1142,7 @@
     let rulesSelectedYear = 2026;
     let monthlyMode = 'prorata';
     let completoBaseMode = 'lordo_totale';
+    let completoSourceMode = 'cedolino';
     let excelEditMode = { stipendio: false, trasferta: false, ferie: false };
     let editingRecordId = null;
     let pendingExcelRows = null;
@@ -1169,7 +1168,12 @@
       return {
         schemaVersion: 3,
         records: parsed.records,
-        taxRulesByYear: { ...base.taxRulesByYear, ...(parsed.taxRulesByYear || {}) },
+        taxRulesByYear: Object.fromEntries(
+          [...new Set([...Object.keys(base.taxRulesByYear), ...Object.keys(parsed.taxRulesByYear || {})])].map(y => [
+            y,
+            { ...(base.taxRulesByYear[y] || base.taxRulesByYear[2026]), ...((parsed.taxRulesByYear && parsed.taxRulesByYear[y]) || {}) }
+          ])
+        ),
         savings: Array.isArray(parsed.savings) ? parsed.savings : base.savings,
         sim: { ...base.sim, ...(parsed.sim || {}) },
         global: { ...base.global, ...(parsed.global || {}) },
@@ -1325,16 +1329,23 @@
     }
 
     function calcDetrazioneArt13(imp, mesi, rule) {
-      if (!rule.detOn || imp <= 0) return 0;
-      const s1 = num(rule.detS1), imp1 = num(rule.detImp1);
-      const s2 = num(rule.detS2), base2 = num(rule.detBase2), var2 = num(rule.detVar2);
-      const s3 = num(rule.detS3);
+      if (imp <= 0) return 0;
+      const ratioMesi = Math.min(12, Math.max(1, mesi)) / 12;
       let d = 0;
-      if (imp <= s1) d = imp1;
-      else if (imp <= s2 && s2 > s1) d = base2 + var2 * ((s2 - imp) / (s2 - s1));
-      else if (imp <= s3 && s3 > s2) d = base2 * ((s3 - imp) / (s3 - s2));
-      else d = 0;
-      return Math.max(0, d * (Math.min(12, Math.max(1, mesi)) / 12));
+      if (rule.detOn) {
+        const s1 = num(rule.detS1), imp1 = num(rule.detImp1);
+        const s2 = num(rule.detS2), base2 = num(rule.detBase2), var2 = num(rule.detVar2);
+        const s3 = num(rule.detS3);
+        if (imp <= s1) d = imp1;
+        else if (imp <= s2 && s2 > s1) d = base2 + var2 * ((s2 - imp) / (s2 - s1));
+        else if (imp <= s3 && s3 > s2) d = base2 * ((s3 - imp) / (s3 - s2));
+      }
+      let cuneo = 0;
+      if (rule.cuneoDetOn) {
+        if (imp > 20000 && imp <= 32000) cuneo = 1000;
+        else if (imp > 32000 && imp < 40000) cuneo = 1000 * ((40000 - imp) / 8000);
+      }
+      return Math.max(0, (d + cuneo) * ratioMesi);
     }
 
     function computeYearModel(year, customRecords = null) {
@@ -1343,23 +1354,44 @@
       const mesi = rows.length;
       const aziende = [...new Set(rows.map(r => r.azienda))].join(' / ') || '—';
 
-      // --- STAGE 1: STIPENDIO (RAL) ---
+      // --- STAGE 1: STIPENDIO (RAL + PDR NEL LORDO, MA PDR ESCLUSO DA IMPONIBILE FISCALE!) ---
       const base = rows.reduce((s, r) => s + num(r.stipendio_base), 0);
       const tred = rows.reduce((s, r) => s + num(r.tredicesima), 0);
       const stra = rows.reduce((s, r) => s + num(r.straordinari), 0);
-      const pdrTot = rows.reduce((s, r) => s + num(r.premio_risultato), 0);
       const bonus = rows.reduce((s, r) => s + num(r.bonus_altro), 0);
-      const lordoStip = base + tred + stra + bonus;
+      const lordoStipOrd = base + tred + stra + bonus;
+
+      // Premio di Produzione / Risultato (V_LD42): entra nel LORDO e paga INPS + Tax 1%, ma NON entra in Imponibile Fiscale IRPEF
+      const pdrTot = rows.reduce((s, r) => s + num(r.premio_risultato), 0);
+      const lordoStip = lordoStipOrd + pdrTot;
+
+      const inpsStipOrd = calcInpsProgressive(0, lordoStipOrd, rule);
+      const pdrInpsTot = pdrTot > 0 ? calcInpsProgressive(lordoStipOrd, pdrTot, rule) : 0;
+      const inpsStip = inpsStipOrd + pdrInpsTot;
+
+      const pdrTax1Tot = rows.reduce((s, r) => {
+        const p = num(r.premio_risultato);
+        if (p <= 0) return s;
+        const explicitTax = num(r.premio_risultato_tax1);
+        if (explicitTax > 0) return s + explicitTax;
+        const pNetInps = Math.max(0, p - p * (num(rule.inpsRate) / 100));
+        return s + Math.round(pNetInps * 0.01 * 100) / 100;
+      }, 0);
+      const pdrNettoTot = Math.max(0, pdrTot - pdrInpsTot - pdrTax1Tot);
+
       const impFiscUffTot = rows.reduce((s, r) => s + num(r.imponibile_fiscale_ufficiale), 0);
-      const inpsStip = calcInpsProgressive(0, lordoStip, rule);
-      const R_stip = Math.max(0, lordoStip - inpsStip);
+      const monthsWithImpUff = rows.filter(r => num(r.imponibile_fiscale_ufficiale) > 0).length;
+
+      // R_stip (Imponibile Fiscale RAL) calcolato ESCLUSIVAMENTE su lordoStipOrd - inpsStipOrd (MAI sul PDR!)
+      const R_stip = Math.max(0, lordoStipOrd - inpsStipOrd);
       const irpefLordaStip = calcIrpefDynamic(R_stip, rule);
       const detStip = calcDetrazioneArt13(R_stip, mesi, rule);
-      const irpefNettaStip = Math.max(0, irpefLordaStip - detStip);
+      const irpefNettaStipOrd = Math.max(0, irpefLordaStip - detStip);
+      const irpefNettaStip = irpefNettaStipOrd + pdrTax1Tot;
       const scaglioneStip = bracketRateAt(R_stip, rule);
       const stipBreakdown = getBracketBreakdown(0, R_stip, rule);
 
-      // --- STAGE 2: TRASFERTA & ORE VIAGGIO (parte da R_stip!) ---
+      // --- STAGE 2: TRASFERTA & ORE VIAGGIO (parte da R_stip, sempre senza PDR!) ---
       const trasfTass = rows.reduce((s, r) => s + num(r.trasferta_tassata), 0);
       const oreViaggio = rows.reduce((s, r) => s + num(r.ore_viaggio), 0);
       const lordoTrasfTass = trasfTass + oreViaggio;
@@ -1369,17 +1401,59 @@
       const R_trasf = Math.max(0, lordoTrasfTass - inpsTrasf);
       const R_tot = R_stip + R_trasf;
 
-      const irpefLordaTot = calcIrpefDynamic(R_tot, rule);
-      const detTot = calcDetrazioneArt13(R_tot, mesi, rule);
+      // Imponibile Fiscale Ufficiale da Cedolino (Impon.Fisc.Progr. Pag. 3, che già esclude il PDR detassato)
+      let lastProgrIdx = -1;
+      let lastImpProgr = 0;
+      rows.forEach((r, idx) => {
+        const v = num(r.imponibile_fiscale_progr ?? (r.leave && r.leave.imponibile_fiscale_progr));
+        if (v > 0) { lastProgrIdx = idx; lastImpProgr = v; }
+      });
+
+      let R_tot_eff = R_tot;
+      let impProgrSource = 'stima'; // 'progr_finale' | 'progr_parziale' | 'somma_mensile' | 'stima'
+      if (lastProgrIdx >= 0) {
+        if (lastProgrIdx === rows.length - 1) {
+          R_tot_eff = lastImpProgr;
+          impProgrSource = 'progr_finale';
+        } else {
+          let tail = 0;
+          for (let j = lastProgrIdx + 1; j < rows.length; j++) {
+            const rj = rows[j];
+            const mUff = num(rj.imponibile_fiscale_ufficiale);
+            if (mUff > 0) tail += mUff;
+            else {
+              const gOrd = num(rj.stipendio_base) + num(rj.tredicesima) + num(rj.straordinari) + num(rj.bonus_altro) + num(rj.trasferta_tassata) + num(rj.ore_viaggio);
+              tail += Math.max(0, gOrd - calcInpsProgressive(0, gOrd, rule) - num(rj.tfr));
+            }
+          }
+          R_tot_eff = lastImpProgr + tail;
+          impProgrSource = 'progr_parziale';
+        }
+      } else if (mesi > 0 && monthsWithImpUff === mesi) {
+        R_tot_eff = impFiscUffTot;
+        impProgrSource = 'somma_mensile';
+      }
+
+      const hasOfficialImp = impProgrSource !== 'stima';
+      const impFiscDiff = hasOfficialImp ? (R_tot_eff - R_tot) : 0;
+      const R_stip_eff = hasOfficialImp ? Math.max(0, R_tot_eff - R_trasf) : R_stip;
+      const R_trasf_eff = Math.max(0, R_tot_eff - R_stip_eff);
+
+      const irpefLordaEffStip = calcIrpefDynamic(R_stip_eff, rule);
+      const detEffStip = calcDetrazioneArt13(R_stip_eff, mesi, rule);
+      const irpefNettaEffStip = Math.max(0, irpefLordaEffStip - detEffStip);
+
+      const irpefLordaTot = calcIrpefDynamic(R_tot_eff, rule);
+      const detTot = calcDetrazioneArt13(R_tot_eff, mesi, rule);
       const irpefNettaTot = Math.max(0, irpefLordaTot - detTot);
 
-      const irpefLordaMarg = Math.max(0, irpefLordaTot - irpefLordaStip);
-      const perditaDetrazione = Math.max(0, detStip - detTot);
-      const irpefNettaMarg = Math.max(0, irpefNettaTot - irpefNettaStip);
-      const scaglioneFinale = bracketRateAt(R_tot, rule);
-      const trasfBreakdown = getBracketBreakdown(R_stip, R_tot, rule);
+      const irpefLordaMarg = Math.max(0, irpefLordaTot - irpefLordaEffStip);
+      const perditaDetrazione = Math.max(0, detEffStip - detTot);
+      const irpefNettaMarg = Math.max(0, irpefNettaTot - irpefNettaEffStip);
+      const scaglioneFinale = bracketRateAt(R_tot_eff, rule);
+      const trasfBreakdown = getBracketBreakdown(R_stip_eff, R_tot_eff, rule);
 
-      // Addizionali (Reali da busta oppure % stimata)
+      // Addizionali (Reali da busta oppure % stimata su imponibile fiscale ordinario, mai sul PDR detassato)
       const addizRealiTot = rows.reduce((s, r) => s + num(r.addizionali_rata), 0);
       const addizPct = (num(rule.regPct) + num(rule.comPct)) / 100;
       let addizStip = 0, addizTrasf = 0;
@@ -1401,44 +1475,59 @@
       const nettoTotTrasf = nettoTrasfTass + trasfEsente + rimborso;
       const aliqMargTrasf = lordoTrasfTass > 0 ? (trattTrasf / lordoTrasfTass) * 100 : 0;
 
-      // --- STAGE 3: COMPLETO (LORDO TOTALE = SOLO TASSABILE, MAI ESENTASSE!) ---
+      // --- STAGE 3: COMPLETO (LORDO TOTALE INCLUDE PDR, IMPONIBILE FISCALE ESCLUDE PDR!) ---
       const altroNetto = rows.reduce((s, r) => s + num(r.altro_netto), 0);
       const tfrTot = rows.reduce((s, r) => s + num(r.tfr), 0);
       const tfrMatTot = rows.reduce((s, r) => s + num(r.tfr_maturato ?? (r.leave && r.leave.tfr_maturato)), 0);
-      const lordoTotale = lordoStip + lordoTrasfTass;
-      const inpsTot = inpsStip + inpsTrasf;
-      const pdrTax1Tot = Math.round(pdrTot * 0.01 * 100) / 100;
-      const irpefTot = irpefNettaStip + irpefNettaMarg + pdrTax1Tot;
+      const lordoOrdTotale = lordoStipOrd + lordoTrasfTass;
+      const lordoTotale = lordoStip + lordoTrasfTass; // lordoStip contiene già pdrTot (nessun doppio conteggio)
+      const inpsTot = inpsStip + inpsTrasf;           // inpsStip contiene già pdrInpsTot
+      const irpefTot = irpefNettaStip + irpefNettaMarg; // irpefNettaStip contiene già pdrTax1Tot
       const addizTot = addizStip + addizTrasf;
       const trattTotStim = inpsTot + irpefTot + addizTot;
-      const nettoTotStim = nettoStip + nettoTotTrasf + altroNetto;
+      const nettoTotStim = nettoStip + nettoTotTrasf + altroNetto; // nettoStip contiene già pdrNettoTot
       const inpsPct = lordoTotale > 0 ? (inpsTot / lordoTotale) * 100 : 0;
-      const irpefPct = R_tot > 0 ? (irpefTot / R_tot) * 100 : 0;
+      const irpefPct = R_tot_eff > 0 ? (irpefTot / R_tot_eff) * 100 : 0;
       const totTrattPct = lordoTotale > 0 ? (trattTotStim / lordoTotale) * 100 : 0;
       const nettoReale = rows.reduce((s, r) => s + num(r.netto_reale), 0);
+
+      let lordoRealeAnnuo = 0, inpsRealeAnnuo = 0, irpefRealeAnnuo = 0, addizRealeAnnuo = 0;
 
       // --- MENSILE ---
       let cumRStip = 0, cumRTrasf = 0;
       const monthly = rows.map(r => {
-        const mLordoStip = num(r.stipendio_base) + num(r.tredicesima) + num(r.straordinari) + num(r.bonus_altro);
-        const mInpsStip = lordoStip > 0 ? inpsStip * (mLordoStip / lordoStip) : 0;
-        const mRStip = Math.max(0, mLordoStip - mInpsStip);
+        const mLordoStipOrd = num(r.stipendio_base) + num(r.tredicesima) + num(r.straordinari) + num(r.bonus_altro);
+        const mPdr = num(r.premio_risultato);
+        const mLordoStip = mLordoStipOrd + mPdr; // Il Lordo mensile somma sempre il PDR!
+
+        const mInpsStipOrd = lordoStipOrd > 0 ? inpsStipOrd * (mLordoStipOrd / lordoStipOrd) : 0;
+        const mPdrInps = pdrTot > 0 ? pdrInpsTot * (mPdr / pdrTot) : 0;
+        const mInpsStip = mInpsStipOrd + mPdrInps;
+
+        // Imponibile IRPEF mensile: ESCLUDE SEMPRE il PDR!
+        const mRStip = Math.max(0, mLordoStipOrd - mInpsStipOrd);
+
+        const mPdrTax1 = mPdr > 0
+          ? (num(r.premio_risultato_tax1) > 0 ? num(r.premio_risultato_tax1) : Math.round(Math.max(0, mPdr - mPdrInps) * 0.01 * 100) / 100)
+          : 0;
+        const mPdrNetto = Math.max(0, mPdr - mPdrInps - mPdrTax1);
 
         const mLordoTrasf = num(r.trasferta_tassata) + num(r.ore_viaggio);
         const mInpsTrasf = lordoTrasfTass > 0 ? inpsTrasf * (mLordoTrasf / lordoTrasfTass) : 0;
         const mRTrasf = Math.max(0, mLordoTrasf - mInpsTrasf);
 
-        let mIrpefStip = 0, mIrpefTrasf = 0;
+        let mIrpefStipOrd = 0, mIrpefTrasf = 0;
         if (monthlyMode === 'prorata') {
-          mIrpefStip = R_stip > 0 ? irpefNettaStip * (mRStip / R_stip) : 0;
+          mIrpefStipOrd = R_stip > 0 ? irpefNettaStipOrd * (mRStip / R_stip) : 0;
           mIrpefTrasf = R_trasf > 0 ? irpefNettaMarg * (mRTrasf / R_trasf) : 0;
         } else {
           const p1 = cumRStip; cumRStip += mRStip;
-          mIrpefStip = Math.max(0, (calcIrpefDynamic(cumRStip, rule) - calcDetrazioneArt13(cumRStip, mesi, rule)) - (calcIrpefDynamic(p1, rule) - calcDetrazioneArt13(p1, mesi, rule)));
-          const t1 = R_stip + cumRTrasf; cumRTrasf += mRTrasf; const t2 = R_stip + cumRTrasf;
+          mIrpefStipOrd = Math.max(0, (calcIrpefDynamic(cumRStip, rule) - calcDetrazioneArt13(cumRStip, mesi, rule)) - (calcIrpefDynamic(p1, rule) - calcDetrazioneArt13(p1, mesi, rule)));
+          const t1 = R_stip_eff + cumRTrasf; cumRTrasf += mRTrasf; const t2 = R_stip_eff + cumRTrasf;
           mIrpefTrasf = Math.max(0, (calcIrpefDynamic(t2, rule) - calcDetrazioneArt13(t2, mesi, rule)) - (calcIrpefDynamic(t1, rule) - calcDetrazioneArt13(t1, mesi, rule)));
         }
 
+        const mIrpefStip = mIrpefStipOrd + mPdrTax1;
         const mAddizStip = R_stip > 0 ? addizStip * (mRStip / R_stip) : 0;
         const mAddizTrasf = R_trasf > 0 ? addizTrasf * (mRTrasf / R_trasf) : 0;
         const mTrattStip = mInpsStip + mIrpefStip + mAddizStip;
@@ -1448,30 +1537,58 @@
         const mNettoTrasfTass = mLordoTrasf - mTrattTrasf;
         const mNettoTotTrasf = mNettoTrasfTass + num(r.trasferta_esentasse) + num(r.rimborso);
 
-        const mLordoTot = mLordoStip + mLordoTrasf;
-        const mInpsTot = mInpsStip + mInpsTrasf;
-        const mIrpefTot = mIrpefStip + mIrpefTrasf;
+        const mLordoTot = mLordoStip + mLordoTrasf; // mLordoStip include già mPdr
+        const mInpsTot = mInpsStip + mInpsTrasf;     // mInpsStip include già mPdrInps
+        const mIrpefTot = mIrpefStip + mIrpefTrasf; // mIrpefStip include già mPdrTax1
         const mTrattTot = mTrattStip + mTrattTrasf;
         const mNettoTotStim = mNettoStip + mNettoTotTrasf + num(r.altro_netto);
-        const mRTot = mRStip + mRTrasf;
+        const mRTot = mRStip + mRTrasf;             // Imponibile fiscale mensile SENZA mPdr!
+
+        // Valori Reali del singolo cedolino: se lordo_reale era stato inserito a mano senza PDR, somma mPdr senza mai duplicarlo
+        const rawLordo = num(r.lordo_reale);
+        const ordPlusTrasf = mLordoStipOrd + mLordoTrasf;
+        const mLordoReale = rawLordo > 0
+          ? ((mPdr > 0 && rawLordo <= ordPlusTrasf + 2) ? (rawLordo + mPdr) : rawLordo)
+          : mLordoTot;
+        const mHasRealTaxes = (num(r.contributi_reali) > 0 || num(r.irpef_reale) !== 0);
+        const mInpsReale = mHasRealTaxes ? num(r.contributi_reali) : mInpsTot;
+        const mIrpefReale = mHasRealTaxes ? num(r.irpef_reale) : mIrpefTot;
+        const mAddizReale = num(r.addizionali_rata);
+        const mTrattReali = mInpsReale + mIrpefReale + mAddizReale;
+        // Imponibile Fiscale reale del mese: ESCLUDE SEMPRE il PDR!
+        const mImpFiscReale = num(r.imponibile_fiscale_ufficiale) > 0
+          ? num(r.imponibile_fiscale_ufficiale)
+          : Math.max(0, ordPlusTrasf - Math.max(0, mInpsReale - mPdrInps) - num(r.tfr));
+
+        lordoRealeAnnuo += mLordoReale;
+        inpsRealeAnnuo += mInpsReale;
+        irpefRealeAnnuo += mIrpefReale;
+        addizRealeAnnuo += mAddizReale;
 
         return {
           raw: r,
+          mLordoStipOrd, mPdr, mPdrTax1, mPdrNetto,
           mLordoStip, mInpsStip, mRStip, mIrpefStip, mAddizStip, mTrattStip, mNettoStip,
           mLordoTrasf, mInpsTrasf, mRTrasf, mIrpefTrasf, mAddizTrasf, mTrattTrasf, mNettoTrasfTass, mNettoTotTrasf,
           mLordoTot, mInpsPct: mLordoTot > 0 ? (mInpsTot / mLordoTot) * 100 : 0,
           mIrpefPct: mRTot > 0 ? (mIrpefTot / mRTot) * 100 : 0,
           mTotTrattPct: mLordoTot > 0 ? (mTrattTot / mLordoTot) * 100 : 0,
-          mTrattTot, mNettoTotStim
+          mTrattTot, mNettoTotStim,
+          mLordoReale, mInpsReale, mIrpefReale, mAddizReale, mTrattReali, mImpFiscReale
         };
       });
 
+      const trattRealiAnnuo = inpsRealeAnnuo + irpefRealeAnnuo + addizRealeAnnuo;
+
       return {
         year, rule, mesi, aziende,
-        base, tred, stra, bonus, lordoStip, inpsStip, R_stip, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
-        trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_tot,
+        base, tred, stra, bonus, lordoStipOrd, lordoStip, inpsStipOrd, inpsStip, R_stip, R_stip_eff,
+        irpefNettaStipOrd, irpefNettaStip, detStip, addizStip, trattStip, nettoStip, scaglioneStip, pctTasseStip, stipBreakdown,
+        pdrTot, pdrInpsTot, pdrTax1Tot, pdrNettoTot,
+        trasfTass, oreViaggio, lordoTrasfTass, trasfEsente, rimborso, inpsTrasf, R_trasf, R_trasf_eff, R_tot, R_tot_eff, lastImpProgr, impFiscDiff, hasOfficialImp, impProgrSource,
         irpefLordaMarg, perditaDetrazione, irpefNettaMarg, addizTrasf, trattTrasf, nettoTrasfTass, nettoTotTrasf, aliqMargTrasf, scaglioneFinale, trasfBreakdown,
-        altroNetto, tfrTot, tfrMatTot, pdrTot, pdrTax1Tot, impFiscUffTot, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
+        altroNetto, tfrTot, tfrMatTot, impFiscUffTot, lordoOrdTotale, lordoTotale, inpsTot, irpefTot, addizTot, trattTotStim, nettoTotStim, inpsPct, irpefPct, totTrattPct, nettoReale,
+        lordoRealeAnnuo, inpsRealeAnnuo, irpefRealeAnnuo, addizRealeAnnuo, trattRealiAnnuo,
         monthly
       };
     }
@@ -1507,6 +1624,11 @@
       const rec = state.records.find(r => r.id === recordId);
       if (!rec) return;
       rec[field] = num(value);
+      if (field === 'premio_risultato') {
+        const p = num(value);
+        const inpsR = num(getRuleForYear(rec.anno).inpsRate) / 100;
+        rec.premio_risultato_tax1 = p > 0 ? (Math.round(Math.max(0, p * (1 - inpsR)) * 0.01 * 100) / 100) : 0;
+      }
       saveState();
       renderAll();
     }
@@ -1538,13 +1660,18 @@
       const emptyBanner = document.getElementById('emptyVaultBanner');
       if (emptyBanner) emptyBanner.classList.toggle('hidden', state.records.length > 0);
 
-      if (activeTab === 'stipendio') renderStipendioPage();
-      else if (activeTab === 'trasferta') renderTrasfertaPage();
-      else if (activeTab === 'completo') renderCompletoPage();
-      else if (activeTab === 'simulatore') renderSimulatorePage();
-      else if (activeTab === 'ferie') renderFeriePage();
-      else if (activeTab === 'regole') renderRegolePage();
-      else if (activeTab === 'privacy') renderPrivacyPage();
+      try {
+        if (activeTab === 'stipendio') renderStipendioPage();
+        else if (activeTab === 'trasferta') renderTrasfertaPage();
+        else if (activeTab === 'completo') renderCompletoPage();
+        else if (activeTab === 'simulatore') renderSimulatorePage();
+        else if (activeTab === 'ferie') renderFeriePage();
+        else if (activeTab === 'regole') renderRegolePage();
+        else if (activeTab === 'privacy') renderPrivacyPage();
+      } catch (err) {
+        console.error('Render error:', err);
+        showToast('Errore di rendering: ' + (err && err.message ? err.message : 'controlla console'), 5000);
+      }
     }
 
     // =========================================================================
@@ -1562,22 +1689,22 @@
 
       document.getElementById('kpi-stipendio').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Lordo Stipendio RAL (${selectedYear})</div>
+          <div class="text-xs text-slate-500">${m.pdrTot > 0 ? `Lordo Stipendio + PDR (${selectedYear})` : `Lordo Stipendio RAL (${selectedYear})`}</div>
           <div class="text-2xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoStip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Base+13ª: ${fmtEuro(m.base + m.tred)} · Str: ${fmtEuro(m.stra)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `RAL: ${fmtEuro(m.lordoStipOrd)} + <strong class="text-teal-700">PDR: ${fmtEuro(m.pdrTot)}</strong>` : `Base+13ª: ${fmtEuro(m.base + m.tred)} · Str: ${fmtEuro(m.stra)}`}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
+          <div class="flex items-center justify-between"><span class="text-xs text-slate-500">Imponibile IRPEF RAL (no PDR)</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Scaglione ${m.scaglioneStip}%</span></div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.R_stip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">${m.impFiscUffTot > 0 ? 'Busta (Impon. Fisc.): ' + fmtEuro(m.impFiscUffTot) + ' · Δ ' + fmtEuro(m.impFiscUffTot - m.R_tot) : 'Partenza esatta per Tab 2 Trasferta'}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `PDR escluso da Imp. Fiscale (Tax 1%: ${fmtEuro(m.pdrTax1Tot)})` : 'Partenza esatta per Tab 2 Trasferta'}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Trattenute Solo Stipendio</div>
+          <div class="text-xs text-slate-500">Trattenute Stipendio${m.pdrTot > 0 ? ' + PDR' : ''}</div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtEuro(m.trattStip)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Aliq. eff.: ${fmtPct(m.pctTasseStip)} · IRPEF: ${fmtEuro(m.irpefNettaStip)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Aliq. eff.: ${fmtPct(m.pctTasseStip)} · IRPEF: ${fmtEuro(m.irpefNettaStipOrd)}${m.pdrTax1Tot > 0 ? ` + 1%: ${fmtEuro(m.pdrTax1Tot)}` : ''}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Netto Stimato RAL</div>
+          <div class="text-xs text-slate-500">Netto Stimato Stipendio${m.pdrTot > 0 ? ' + PDR' : ''}</div>
           <div class="text-2xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.nettoStip)}</div>
           <div class="text-[11px] text-slate-500 mt-1">Media mese: ${fmtEuro(m.mesi ? m.nettoStip / m.mesi : 0)} (${m.mesi}m)</div>
         </div>
@@ -1620,6 +1747,7 @@
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.tred)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.stra)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.bonus)}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-teal-700">${ym.pdrTot > 0 ? fmtEuro(ym.pdrTot) : '—'}</td>
             <td class="px-3 py-2.5 text-right font-semibold">${fmtEuro(ym.lordoStip)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.inpsStip)}</td>
             <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.R_stip)}</td>
@@ -1643,6 +1771,7 @@
             <td class="px-3 py-2 text-right">${cell('tredicesima', x.raw.tredicesima)}</td>
             <td class="px-3 py-2 text-right">${cell('straordinari', x.raw.straordinari)}</td>
             <td class="px-3 py-2 text-right">${cell('bonus_altro', x.raw.bonus_altro)}</td>
+            <td class="px-3 py-2 text-right text-teal-700 font-semibold">${isEx ? cell('premio_risultato', x.raw.premio_risultato || 0) : (x.mPdr > 0 ? fmtEuro(x.mPdr) : '—')}</td>
             <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoStip)}</td>
             <td class="px-3 py-2 text-right">${fmtEuro(x.mInpsStip)}</td>
             <td class="px-3 py-2 text-right text-indigo-700">${fmtEuro(x.mRStip)}</td>
@@ -1664,6 +1793,7 @@
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.tred)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.stra)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.bonus)}</td>
+          <td class="px-3 py-2.5 text-right text-teal-700">${m.pdrTot > 0 ? fmtEuro(m.pdrTot) : '—'}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoStip)}</td>
           <td class="px-3 py-2.5 text-right">${fmtEuro(m.inpsStip)}</td>
           <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.R_stip)}</td>
@@ -1688,9 +1818,9 @@
         isEx ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
       }`;
 
-      const maxScale = Math.max(state.global.alert2 + 10000, m.R_tot * 1.1);
-      const wStip = Math.min(100, (m.R_stip / maxScale) * 100);
-      const wTrasf = Math.min(100 - wStip, (m.R_trasf / maxScale) * 100);
+      const maxScale = Math.max(state.global.alert2 + 10000, m.R_tot_eff * 1.1);
+      const wStip = Math.min(100, (m.R_stip_eff / maxScale) * 100);
+      const wTrasf = Math.min(100 - wStip, (m.R_trasf_eff / maxScale) * 100);
       const markers = m.rule.brackets.filter(b => b.to).map(b => {
         const pct = Math.min(98, (num(b.to) / maxScale) * 100);
         return `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-slate-800" style="left:${pct}%" title="Soglia ${b.to} €"></div>`;
@@ -1699,11 +1829,11 @@
       document.getElementById('continuityBanner-trasferta').innerHTML = `
         <div class="text-xs sm:text-sm text-slate-700 flex flex-wrap items-center gap-2 tabular-nums">
           <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Continuità Scaglioni ${selectedYear}</span>
-          <span>Base RAL: <strong class="text-indigo-700">${fmtEuro(m.R_stip)}</strong> (${m.scaglioneStip}%)</span>
+          <span>Base RAL${m.hasOfficialImp ? ' (netto deduz. busta)' : ''}: <strong class="text-indigo-700">${fmtEuro(m.R_stip_eff)}</strong> (${m.scaglioneStip}%)</span>
           <span>→</span>
-          <span>+ Trasf. &amp; Viaggio: <strong class="text-amber-600">+${fmtEuro(m.R_trasf)}</strong></span>
+          <span>+ Imp. Trasf. &amp; Viaggio: <strong class="text-amber-600">+${fmtEuro(m.R_trasf_eff)}</strong></span>
           <span>→</span>
-          <span>Totale: <strong class="text-slate-900">${fmtEuro(m.R_tot)}</strong> (${m.scaglioneFinale}%)</span>
+          <span>Imponibile Fiscale Totale: <strong class="text-slate-900">${fmtEuro(m.R_tot_eff)}</strong> (${m.scaglioneFinale}%)${m.hasOfficialImp ? ` <span class="text-[11px] text-emerald-700 font-semibold">✓ Ufficiale Cedolino</span> <span class="text-[11px] text-slate-400">(stima formule: ${fmtEuro(m.R_tot)})</span>` : ''}</span>
         </div>
         <div class="relative h-6 bg-slate-100 rounded-full overflow-hidden flex">
           <div class="h-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white px-2 truncate" style="width:${wStip}%">RAL</div>
@@ -1754,7 +1884,7 @@
         return `
           <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-amber-50/70' : 'hover:bg-slate-50'} cursor-pointer">
             <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
-            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtEuro(ym.R_stip)}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold" title="Arrivo totale: ${fmtEuro(ym.R_tot_eff)}">${fmtEuro(ym.R_stip_eff)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.trasfTass)}</td>
             <td class="px-3 py-2.5 text-right">${fmtEuro(ym.oreViaggio)}</td>
             <td class="px-3 py-2.5 text-right font-semibold">${fmtEuro(ym.lordoTrasfTass)}</td>
@@ -1808,50 +1938,81 @@
     }
 
     // =========================================================================
-    // 7. TAB 3: RIEPILOGO COMPLETO
+    // 7. TAB 3: RIEPILOGO COMPLETO (FONTE PRINCIPALE = DATI REALI CEDOLINO)
     // =========================================================================
     function setCompletoBaseMode(mode) {
       completoBaseMode = (mode === 'imponibile_irpef') ? 'imponibile_irpef' : 'lordo_totale';
       renderCompletoPage();
     }
 
+    function setCompletoSourceMode(mode) {
+      completoSourceMode = (mode === 'stima') ? 'stima' : 'cedolino';
+      renderCompletoPage();
+    }
+
     function renderCompletoPage() {
       renderYearPills('yearPills-completo');
-      const sel = document.getElementById('completoBaseSelect');
-      if (sel) sel.value = completoBaseMode;
+      const selBase = document.getElementById('completoBaseSelect');
+      if (selBase) selBase.value = completoBaseMode;
+      const selSrc = document.getElementById('completoSourceSelect');
+      if (selSrc) selSrc.value = completoSourceMode;
+
       const useImp = completoBaseMode === 'imponibile_irpef';
+      const isReal = completoSourceMode === 'cedolino';
       const m = computeYearModel(selectedYear);
       const delta = m.nettoReale - m.nettoTotStim;
-      const baseLbl = useImp ? 'su Imp. IRPEF' : 'su Lordo Tot.';
-      const effInpsPct = useImp ? (m.R_tot > 0 ? (m.inpsTot / m.R_tot) * 100 : 0) : m.inpsPct;
-      const effIrpefPct = useImp ? (m.R_tot > 0 ? (m.irpefTot / m.R_tot) * 100 : 0) : (m.lordoTotale > 0 ? (m.irpefTot / m.lordoTotale) * 100 : 0);
-      const effTotPct = useImp ? (m.R_tot > 0 ? (m.trattTotStim / m.R_tot) * 100 : 0) : m.totTrattPct;
+      const baseLbl = useImp ? 'su Impon. Fiscale' : 'su Lordo Tot.';
+
+      const lordoVal = isReal ? m.lordoRealeAnnuo : m.lordoTotale;
+      const impVal = isReal ? m.R_tot_eff : m.R_tot;
+      const inpsVal = isReal ? m.inpsRealeAnnuo : m.inpsTot;
+      const irpefVal = isReal ? m.irpefRealeAnnuo : m.irpefTot;
+      const addizVal = isReal ? m.addizRealeAnnuo : m.addizTot;
+      const trattVal = isReal ? m.trattRealiAnnuo : m.trattTotStim;
+      const denomVal = useImp ? impVal : lordoVal;
+
+      const effInpsPct = denomVal > 0 ? (inpsVal / denomVal) * 100 : 0;
+      const effIrpefPct = denomVal > 0 ? (irpefVal / denomVal) * 100 : 0;
+      const effTotPct = denomVal > 0 ? (trattVal / denomVal) * 100 : 0;
+
+      const impNote = m.impProgrSource === 'progr_finale'
+        ? `✓ Da Pag. 3 Cedolino (stima: ${fmtEuro(m.R_tot)})`
+        : m.impProgrSource === 'progr_parziale'
+          ? `Progr. parziale + mesi succ. (ricarica Dic. per finale)`
+          : m.impProgrSource === 'somma_mensile'
+            ? `Somma Imp. Fisc. mensili busta`
+            : `Stima formule (carica Pag. 3 per dato uff.)`;
 
       document.getElementById('kpi-completo').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Lordo Totale (Tassabile)</div>
-          <div class="text-xl font-extrabold tabular-nums mt-1">${fmtEuro(m.lordoTotale)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Esentasse esclusa</div>
+          <div class="text-xs text-slate-500">${isReal ? 'Lordo Busta (Previdenziale)' : 'Lordo Totale (Stimato)'}</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1">${fmtEuro(lordoVal)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${m.pdrTot > 0 ? `Incl. PDR 1%: <strong class="text-teal-700">${fmtEuro(m.pdrTot)}</strong>` : 'Esentasse esclusa'}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs">
+          <div class="text-xs text-indigo-700 font-semibold">Impon. Fisc. Progr.</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-indigo-700">${fmtEuro(m.R_tot_eff)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${impNote}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Netto Stimato</div>
-          <div class="text-xl font-extrabold tabular-nums mt-1 text-indigo-600">${fmtEuro(m.nettoTotStim)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Stip + Trasf + Esentasse</div>
+          <div class="text-xs text-slate-500">${isReal ? 'Trattenute Reali Busta' : 'Trattenute Stimate'}</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtEuro(trattVal)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">INPS ${fmtEuro(inpsVal)} · IRPEF ${fmtEuro(irpefVal)}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Netto Reale in Busta</div>
-          <div class="text-xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.nettoReale)}</div>
-          <div class="text-[11px] ${delta >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold mt-1">Δ: ${delta >= 0 ? '+' : ''}${fmtEuro(delta)}</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs text-slate-500">Pressione Fiscale Tot.</div>
+          <div class="text-xs text-slate-500">${isReal ? 'Pressione Reale Busta' : 'Pressione Stimata'}</div>
           <div class="text-xl font-extrabold tabular-nums mt-1 text-rose-600">${fmtPct(effTotPct)}</div>
           <div class="text-[11px] text-slate-500 mt-1">${baseLbl}: INPS ${fmtPct(effInpsPct)} · IRPEF ${fmtPct(effIrpefPct)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs">
+          <div class="text-xs text-emerald-800 font-semibold">Netto Reale in Busta</div>
+          <div class="text-xl font-extrabold tabular-nums mt-1 text-emerald-600">${fmtEuro(m.nettoReale)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${isReal ? `Esent.+Rimb.: <strong class="text-emerald-700">${fmtEuro(m.trasfEsente + m.rimborso)}</strong>` : `Netto Stim.: ${fmtEuro(m.nettoTotStim)} (Δ ${delta >= 0 ? '+' : ''}${fmtEuro(delta)})`}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <div class="text-xs text-slate-500">COMETA / TFR (${selectedYear})</div>
           <div class="text-xl font-extrabold tabular-nums mt-1">${fmtEuro(m.tfrTot)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">${m.tfrMatTot > 0 ? 'TFR Mat. Az.: ' + fmtEuro(m.tfrMatTot) : 'Esent.+Rimb: ' + fmtEuro(m.trasfEsente + m.rimborso)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${m.tfrMatTot > 0 ? 'TFR Mat. Az.: ' + fmtEuro(m.tfrMatTot) : 'Addiz. Rata: ' + fmtEuro(addizVal)}</div>
         </div>
       `;
 
@@ -1860,7 +2021,11 @@
         type: 'bar',
         data: {
           labels: m.monthly.map(x => String(x.raw.mese || '').slice(0,3).toUpperCase()),
-          datasets: [
+          datasets: isReal ? [
+            { label: 'Netto Reale Busta', data: m.monthly.map(x => num(x.raw.netto_reale)), backgroundColor: '#10b981', stack: 'r' },
+            { label: 'INPS Reale', data: m.monthly.map(x => x.mInpsReale), backgroundColor: '#6366f1', stack: 'r' },
+            { label: 'IRPEF + Addiz. Reali', data: m.monthly.map(x => x.mIrpefReale + x.mAddizReale), backgroundColor: '#f43f5e', stack: 'r' }
+          ] : [
             { label: 'Netto RAL', data: m.monthly.map(x => x.mNettoStip), backgroundColor: '#4f46e5', stack: 's' },
             { label: 'Netto Trasf. Tass.', data: m.monthly.map(x => x.mNettoTrasfTass), backgroundColor: '#f59e0b', stack: 's' },
             { label: 'Esentasse & Rimb.', data: m.monthly.map(x => num(x.raw.trasferta_esentasse) + num(x.raw.rimborso)), backgroundColor: '#10b981', stack: 's' },
@@ -1877,9 +2042,13 @@
         data: {
           labels: yearsAsc.map(String),
           datasets: [
-            { type: 'bar', label: 'Lordo Totale (Tass.)', data: yModels.map(ym => ym.lordoTotale), backgroundColor: '#cbd5e1', borderRadius: 4 },
+            { type: 'bar', label: isReal ? 'Lordo Busta' : 'Lordo Stimato', data: yModels.map(ym => isReal ? ym.lordoRealeAnnuo : ym.lordoTotale), backgroundColor: '#cbd5e1', borderRadius: 4 },
             { type: 'bar', label: 'Netto Reale', data: yModels.map(ym => ym.nettoReale), backgroundColor: '#10b981', borderRadius: 4 },
-            { type: 'line', label: 'Tot. Tratt. %', data: yModels.map(ym => ym.totTrattPct), yAxisID: 'y1', borderColor: '#f43f5e', borderWidth: 2.5, tension: 0.3 }
+            { type: 'line', label: 'Tot. Tratt. %', data: yModels.map(ym => {
+              const dY = useImp ? (isReal ? ym.R_tot_eff : ym.R_tot) : (isReal ? ym.lordoRealeAnnuo : ym.lordoTotale);
+              const tY = isReal ? ym.trattRealiAnnuo : ym.trattTotStim;
+              return dY > 0 ? (tY / dY) * 100 : 0;
+            }), yAxisID: 'y1', borderColor: '#f43f5e', borderWidth: 2.5, tension: 0.3 }
           ]
         },
         options: {
@@ -1891,57 +2060,196 @@
         }
       });
 
-      document.getElementById('annualTable-completo').innerHTML = getSortedYears().map(y => {
-        const ym = computeYearModel(y);
-        const d = ym.nettoReale - ym.nettoTotStim;
-        return `
-          <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} cursor-pointer">
-            <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
-            <td class="px-3 py-2.5 text-[11px] font-semibold">${ym.aziende}</td>
-            <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
-            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoStip)}</td>
-            <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoTrasfTass)}</td>
-            <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoTotale)}</td>
-            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente + ym.rimborso)}</td>
-            <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(ym.trattTotStim)}</td>
-            <td class="px-3 py-2.5 text-right">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.inpsTot / ym.R_tot) * 100 : 0) : ym.inpsPct)}</td>
-            <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.irpefTot / ym.R_tot) * 100 : 0) : (ym.lordoTotale > 0 ? (ym.irpefTot / ym.lordoTotale) * 100 : 0))}</td>
-            <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(useImp ? (ym.R_tot > 0 ? (ym.trattTotStim / ym.R_tot) * 100 : 0) : ym.totTrattPct)}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.nettoTotStim)}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${fmtEuro(ym.nettoReale)}</td>
-            <td class="px-3 py-2.5 text-right ${d >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d >= 0 ? '+' : ''}${fmtEuro(d)}</td>
+      // Tabella Annuale Completa
+      if (isReal) {
+        document.getElementById('annualHead-completo').innerHTML = `
+          <tr>
+            <th class="px-3 py-3">Anno</th>
+            <th class="px-3 py-3">Azienda</th>
+            <th class="px-2 py-3 text-center">Mesi</th>
+            <th class="px-3 py-3 text-right">Lordo Busta</th>
+            <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
+            <th class="px-3 py-3 text-right text-indigo-700">Impon. Fisc.</th>
+            <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+            <th class="px-3 py-3 text-right">INPS Reale</th>
+            <th class="px-3 py-3 text-right">IRPEF Reale</th>
+            <th class="px-3 py-3 text-right">Addiz. Rata</th>
+            <th class="px-3 py-3 text-right">INPS %</th>
+            <th class="px-3 py-3 text-right">IRPEF %</th>
+            <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+            <th class="px-3 py-3 text-right">Netto Reale</th>
           </tr>
         `;
-      }).join('');
+        document.getElementById('annualTable-completo').innerHTML = getSortedYears().map(y => {
+          const ym = computeYearModel(y);
+          const den = useImp ? ym.R_tot_eff : ym.lordoRealeAnnuo;
+          return `
+            <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} cursor-pointer">
+              <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
+              <td class="px-3 py-2.5 text-[11px] font-semibold">${ym.aziende}</td>
+              <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
+              <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoRealeAnnuo)}</td>
+              <td class="px-3 py-2.5 text-right text-teal-700 font-semibold">${ym.pdrTot > 0 ? fmtEuro(ym.pdrTot) : '—'}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.R_tot_eff)}</td>
+              <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente + ym.rimborso)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.inpsRealeAnnuo)}</td>
+              <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">${fmtEuro(ym.irpefRealeAnnuo)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.addizRealeAnnuo)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtPct(den > 0 ? (ym.inpsRealeAnnuo / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(den > 0 ? (ym.irpefRealeAnnuo / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(den > 0 ? (ym.trattRealiAnnuo / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right font-extrabold text-emerald-600">${fmtEuro(ym.nettoReale)}</td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        document.getElementById('annualHead-completo').innerHTML = `
+          <tr>
+            <th class="px-3 py-3">Anno</th>
+            <th class="px-3 py-3">Azienda</th>
+            <th class="px-2 py-3 text-center">Mesi</th>
+            <th class="px-3 py-3 text-right">Lordo Stip.+PDR</th>
+            <th class="px-3 py-3 text-right">Trasf.+Viag.</th>
+            <th class="px-3 py-3 text-right">Lordo Tot.</th>
+            <th class="px-3 py-3 text-right text-indigo-700">Impon. Fisc.</th>
+            <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+            <th class="px-3 py-3 text-right">Tot. Tratt.</th>
+            <th class="px-3 py-3 text-right">INPS %</th>
+            <th class="px-3 py-3 text-right">IRPEF %</th>
+            <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+            <th class="px-3 py-3 text-right">Netto Stim.</th>
+            <th class="px-3 py-3 text-right">Netto Reale</th>
+            <th class="px-3 py-3 text-right">Delta Δ</th>
+          </tr>
+        `;
+        document.getElementById('annualTable-completo').innerHTML = getSortedYears().map(y => {
+          const ym = computeYearModel(y);
+          const d = ym.nettoReale - ym.nettoTotStim;
+          const den = useImp ? ym.R_tot_eff : ym.lordoTotale;
+          return `
+            <tr onclick="selectYear(${y})" class="${y === selectedYear ? 'bg-indigo-50/70' : 'hover:bg-slate-50'} cursor-pointer">
+              <td class="px-3 py-2.5 font-bold text-indigo-700">${y}</td>
+              <td class="px-3 py-2.5 text-[11px] font-semibold">${ym.aziende}</td>
+              <td class="px-2 py-2.5 text-center">${ym.mesi}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoStip)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtEuro(ym.lordoTrasfTass)}</td>
+              <td class="px-3 py-2.5 text-right font-bold">${fmtEuro(ym.lordoTotale)}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.R_tot_eff)}</td>
+              <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(ym.trasfEsente + ym.rimborso)}</td>
+              <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(ym.trattTotStim)}</td>
+              <td class="px-3 py-2.5 text-right">${fmtPct(den > 0 ? (ym.inpsTot / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmtPct(den > 0 ? (ym.irpefTot / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right text-rose-600 font-bold">${fmtPct(den > 0 ? (ym.trattTotStim / den) * 100 : 0)}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtEuro(ym.nettoTotStim)}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-emerald-600">${fmtEuro(ym.nettoReale)}</td>
+              <td class="px-3 py-2.5 text-right ${d >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${d >= 0 ? '+' : ''}${fmtEuro(d)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
 
-      document.getElementById('monthlyTable-completo').innerHTML = m.monthly.map(x => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
-          <td class="px-3 py-2 text-[11px] font-bold">${x.raw.azienda}</td>
-          <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoTot)}</td>
-          <td class="px-3 py-2 text-right text-emerald-600">${fmtEuro(num(x.raw.trasferta_esentasse) + num(x.raw.rimborso))}</td>
-          <td class="px-3 py-2 text-right">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? ((x.mInpsStip + x.mInpsTrasf) / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mInpsPct)}</td>
-          <td class="px-3 py-2 text-right text-indigo-700">${fmtPct(useImp ? x.mIrpefPct : (x.mLordoTot > 0 ? ((x.mIrpefStip + x.mIrpefTrasf) / x.mLordoTot) * 100 : 0))}</td>
-          <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? (x.mTrattTot / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mTotTrattPct)}</td>
-          <td class="px-3 py-2 text-right font-bold text-indigo-700">${fmtEuro(x.mNettoTotStim)}</td>
-          <td class="px-3 py-2 text-right font-bold text-emerald-600">${fmtEuro(x.raw.netto_reale)}</td>
-          <td class="px-3 py-2 text-right">${fmtEuro(x.raw.tfr)}</td>
-        </tr>
-      `).join('');
+      // Tabella Mensile Completa
+      if (isReal) {
+        document.getElementById('monthlyHead-completo').innerHTML = `
+          <tr>
+            <th class="px-3 py-3">Mese</th>
+            <th class="px-3 py-3">Azienda</th>
+            <th class="px-3 py-3 text-right">Lordo Busta</th>
+            <th class="px-3 py-3 text-right text-teal-700">PDR (1%)</th>
+            <th class="px-3 py-3 text-right text-indigo-700">Imp. Fisc. Busta</th>
+            <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+            <th class="px-3 py-3 text-right">INPS Reale</th>
+            <th class="px-3 py-3 text-right">IRPEF Reale</th>
+            <th class="px-3 py-3 text-right">Addiz. Rata</th>
+            <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+            <th class="px-3 py-3 text-right">Netto Reale</th>
+            <th class="px-3 py-3 text-right">COMETA/TFR</th>
+            <th class="px-3 py-3 text-right">Azioni</th>
+          </tr>
+        `;
+        document.getElementById('monthlyTable-completo').innerHTML = m.monthly.map(x => {
+          const denM = useImp ? x.mImpFiscReale : x.mLordoReale;
+          const pctM = denM > 0 ? (x.mTrattReali / denM) * 100 : 0;
+          const hasUffImp = num(x.raw.imponibile_fiscale_ufficiale) > 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
+              <td class="px-3 py-2 text-[11px] font-bold">${x.raw.azienda}</td>
+              <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoReale)}</td>
+              <td class="px-3 py-2 text-right text-teal-700 font-semibold">${x.mPdr > 0 ? fmtEuro(x.mPdr) : '—'}</td>
+              <td class="px-3 py-2 text-right ${hasUffImp ? 'text-indigo-700 font-bold' : 'text-slate-500'}" title="${hasUffImp ? 'Letto da cedolino' : 'Stimato da voci del mese'}">${fmtEuro(x.mImpFiscReale)}</td>
+              <td class="px-3 py-2 text-right text-emerald-600">${fmtEuro(num(x.raw.trasferta_esentasse) + num(x.raw.rimborso))}</td>
+              <td class="px-3 py-2 text-right">${fmtEuro(x.mInpsReale)}</td>
+              <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtEuro(x.mIrpefReale)}</td>
+              <td class="px-3 py-2 text-right">${fmtEuro(x.mAddizReale)}</td>
+              <td class="px-3 py-2 text-right text-rose-600 font-bold">${fmtPct(pctM)}</td>
+              <td class="px-3 py-2 text-right font-extrabold text-emerald-600">${fmtEuro(x.raw.netto_reale)}</td>
+              <td class="px-3 py-2 text-right">${fmtEuro(x.raw.tfr)}</td>
+              <td class="px-3 py-2 text-right"><button onclick="openEditRecord(${x.raw.id})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white font-semibold">Modifica</button></td>
+            </tr>
+          `;
+        }).join('');
 
-      document.getElementById('monthlyFoot-completo').innerHTML = `
-        <tr>
-          <td class="px-3 py-2.5" colspan="2">TOTALE (${m.mesi}m)</td>
-          <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoTotale)}</td>
-          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</td>
-          <td class="px-3 py-2.5 text-right">${fmtPct(effInpsPct)}</td>
-          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtPct(effIrpefPct)}</td>
-          <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(effTotPct)}</td>
-          <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.nettoTotStim)}</td>
-          <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoReale)}</td>
-          <td class="px-3 py-2.5 text-right">${fmtEuro(m.tfrTot)}</td>
-        </tr>
-      `;
+        document.getElementById('monthlyFoot-completo').innerHTML = `
+          <tr>
+            <td class="px-3 py-2.5" colspan="2">TOTALE CEDOLINI (${m.mesi}m)</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoRealeAnnuo)}</td>
+            <td class="px-3 py-2.5 text-right text-teal-700">${m.pdrTot > 0 ? fmtEuro(m.pdrTot) : '—'}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.R_tot_eff)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.inpsRealeAnnuo)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600">${fmtEuro(m.irpefRealeAnnuo)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.addizRealeAnnuo)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(effTotPct)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoReale)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.tfrTot)}</td>
+            <td></td>
+          </tr>
+        `;
+      } else {
+        document.getElementById('monthlyHead-completo').innerHTML = `
+          <tr>
+            <th class="px-3 py-3">Mese</th>
+            <th class="px-3 py-3">Azienda</th>
+            <th class="px-3 py-3 text-right">Lordo Tot.</th>
+            <th class="px-3 py-3 text-right">Esent.&amp;Rimb.</th>
+            <th class="px-3 py-3 text-right">INPS %</th>
+            <th class="px-3 py-3 text-right">IRPEF %</th>
+            <th class="px-3 py-3 text-right">Tot. Tratt. %</th>
+            <th class="px-3 py-3 text-right">Netto Stim.</th>
+            <th class="px-3 py-3 text-right">Netto Reale</th>
+            <th class="px-3 py-3 text-right">TFR</th>
+          </tr>
+        `;
+        document.getElementById('monthlyTable-completo').innerHTML = m.monthly.map(x => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold capitalize">${x.raw.mese}</td>
+            <td class="px-3 py-2 text-[11px] font-bold">${x.raw.azienda}</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtEuro(x.mLordoTot)}</td>
+            <td class="px-3 py-2 text-right text-emerald-600">${fmtEuro(num(x.raw.trasferta_esentasse) + num(x.raw.rimborso))}</td>
+            <td class="px-3 py-2 text-right">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? ((x.mInpsStip + x.mInpsTrasf) / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mInpsPct)}</td>
+            <td class="px-3 py-2 text-right text-indigo-700">${fmtPct(useImp ? x.mIrpefPct : (x.mLordoTot > 0 ? ((x.mIrpefStip + x.mIrpefTrasf + x.mPdrTax1) / x.mLordoTot) * 100 : 0))}</td>
+            <td class="px-3 py-2 text-right text-rose-600 font-semibold">${fmtPct(useImp ? ((x.mRStip + x.mRTrasf) > 0 ? (x.mTrattTot / (x.mRStip + x.mRTrasf)) * 100 : 0) : x.mTotTrattPct)}</td>
+            <td class="px-3 py-2 text-right font-bold text-indigo-700">${fmtEuro(x.mNettoTotStim)}</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600">${fmtEuro(x.raw.netto_reale)}</td>
+            <td class="px-3 py-2 text-right">${fmtEuro(x.raw.tfr)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('monthlyFoot-completo').innerHTML = `
+          <tr>
+            <td class="px-3 py-2.5" colspan="2">TOTALE (${m.mesi}m)</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.lordoTotale)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.trasfEsente + m.rimborso)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtPct(effInpsPct)}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700">${fmtPct(effIrpefPct)}</td>
+            <td class="px-3 py-2.5 text-right text-rose-600">${fmtPct(effTotPct)}</td>
+            <td class="px-3 py-2.5 text-right text-indigo-700">${fmtEuro(m.nettoTotStim)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">${fmtEuro(m.nettoReale)}</td>
+            <td class="px-3 py-2.5 text-right">${fmtEuro(m.tfrTot)}</td>
+          </tr>
+        `;
+      }
 
       const dg = num(state.global.divGiorni) || 21, dh = num(state.global.divOre) || 173;
       document.getElementById('careerDivisorInfo').textContent = `Divisori configurati in Regole Fiscali: Giornaliera /${dg} · Oraria /${dh}`;
@@ -2443,6 +2751,8 @@
       document.getElementById('r_detBase2').value = rule.detBase2;
       document.getElementById('r_detVar2').value = rule.detVar2;
       document.getElementById('r_detS3').value = rule.detS3;
+      const cEl = document.getElementById('r_cuneoDetOn');
+      if (cEl) cEl.checked = !!rule.cuneoDetOn;
       document.getElementById('r_addizMode').value = rule.addizMode;
       document.getElementById('r_regPct').value = rule.regPct;
       document.getElementById('r_comPct').value = rule.comPct;
@@ -2478,9 +2788,14 @@
       saveState(); renderAll();
     }
     function applyYearBracketPreset(preset) {
-      state.taxRulesByYear[rulesSelectedYear].brackets = preset === '2026'
-        ? [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 33 }, { from: 50000, to: null, rate: 43 }]
-        : [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 35 }, { from: 50000, to: null, rate: 43 }];
+      const r = state.taxRulesByYear[rulesSelectedYear];
+      if (preset === '2027' || preset === '2026') {
+        r.brackets = [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 33 }, { from: 50000, to: null, rate: 43 }];
+        r.detOn = true; r.detS1 = 15000; r.detImp1 = 1955; r.detS2 = 28000; r.detBase2 = 1910; r.detVar2 = 1190; r.detS3 = 50000;
+        r.cuneoDetOn = true;
+      } else {
+        r.brackets = [{ from: 0, to: 28000, rate: 23 }, { from: 28000, to: 50000, rate: 35 }, { from: 50000, to: null, rate: 43 }];
+      }
       saveState(); renderAll(); showToast(`Preset ${preset} applicato all'anno ${rulesSelectedYear}`);
     }
     function updateCurrentYearRule(key, val) {
@@ -2803,18 +3118,37 @@
       });
     }
 
+    const FORM_NUM_FIELDS = [
+      'stipendio_base','tredicesima','straordinari','bonus_altro','premio_risultato','premio_risultato_tax1',
+      'trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso',
+      'netto_reale','lordo_reale','contributi_reali','irpef_reale','addizionali_rata','tfr',
+      'imponibile_fiscale_ufficiale','imponibile_fiscale_progr','altro_netto'
+    ];
+
+    function onPdrFormInput() {
+      const pdr = num(document.getElementById('f_premio_risultato').value);
+      const taxEl = document.getElementById('f_premio_risultato_tax1');
+      if (taxEl) {
+        const y = parseInt(document.getElementById('f_anno').value, 10) || 2026;
+        const inpsR = num(getRuleForYear(y).inpsRate) / 100;
+        taxEl.value = pdr > 0 ? (Math.round(Math.max(0, pdr * (1 - inpsR)) * 0.01 * 100) / 100) : 0;
+      }
+      updateFormLivePreview();
+    }
+
     function resetFormAllFields() {
-      ['stipendio_base','tredicesima','straordinari','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','netto_reale','lordo_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','altro_netto']
-        .forEach(k => { const el = document.getElementById('f_' + k); if (el) el.value = 0; });
+      FORM_NUM_FIELDS.forEach(k => { const el = document.getElementById('f_' + k); if (el) el.value = 0; });
       LEAVE_FIELDS.forEach(k => { const el = document.getElementById('fl_' + k); if (el) el.value = 0; });
     }
 
     function fillForm(r) {
-      ['anno','mese','azienda','stipendio_base','tredicesima','straordinari','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','netto_reale','lordo_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','altro_netto']
-        .forEach(k => {
-          const el = document.getElementById('f_' + k);
-          if (el) el.value = k === 'mese' ? String(r[k] || 'gennaio').toLowerCase() : (r[k] ?? 0);
-        });
+      ['anno','mese','azienda', ...FORM_NUM_FIELDS].forEach(k => {
+        const el = document.getElementById('f_' + k);
+        if (!el) return;
+        if (k === 'mese') el.value = String(r.mese || 'gennaio').toLowerCase();
+        else if (k === 'imponibile_fiscale_progr') el.value = r.imponibile_fiscale_progr ?? (r.leave && r.leave.imponibile_fiscale_progr) ?? 0;
+        else el.value = r[k] ?? 0;
+      });
       const lv = r.leave || {};
       LEAVE_FIELDS.forEach(k => {
         const el = document.getElementById('fl_' + k);
@@ -2824,9 +3158,16 @@
 
     function readFormRecord() {
       const lordoStip = num(document.getElementById('f_stipendio_base').value) + num(document.getElementById('f_tredicesima').value) + num(document.getElementById('f_straordinari').value) + num(document.getElementById('f_bonus_altro').value);
+      const pdr = num(document.getElementById('f_premio_risultato').value);
+      const pdrTax1Input = num(document.getElementById('f_premio_risultato_tax1').value);
+      const annoVal = parseInt(document.getElementById('f_anno').value, 10) || 2026;
+      const inpsR = num(getRuleForYear(annoVal).inpsRate) / 100;
+      const pdrTax1 = pdr > 0 ? (pdrTax1Input > 0 ? pdrTax1Input : Math.round(Math.max(0, pdr * (1 - inpsR)) * 0.01 * 100) / 100) : 0;
       const lordoTrasf = num(document.getElementById('f_trasferta_tassata').value) + num(document.getElementById('f_ore_viaggio').value);
-      const lordoReale = num(document.getElementById('f_lordo_reale').value) || (lordoStip + lordoTrasf);
+      const lordoReale = num(document.getElementById('f_lordo_reale').value) || (lordoStip + lordoTrasf + pdr);
       const nettoReale = num(document.getElementById('f_netto_reale').value);
+      const impFiscUff = num(document.getElementById('f_imponibile_fiscale_ufficiale').value);
+      const impFiscProgr = num(document.getElementById('f_imponibile_fiscale_progr').value);
       const leaveObj = {};
       let anyLeave = false;
       LEAVE_FIELDS.forEach(k => {
@@ -2835,14 +3176,20 @@
         leaveObj[k] = v;
         if (v !== 0) anyLeave = true;
       });
+      if (impFiscProgr > 0) {
+        leaveObj.imponibile_fiscale_progr = impFiscProgr;
+        anyLeave = true;
+      }
       const out = {
-        anno: parseInt(document.getElementById('f_anno').value, 10) || 2026,
+        anno: annoVal,
         mese: String(document.getElementById('f_mese').value || 'gennaio').toLowerCase(),
         azienda: document.getElementById('f_azienda').value || 'LEONARDO',
         stipendio_base: num(document.getElementById('f_stipendio_base').value),
         tredicesima: num(document.getElementById('f_tredicesima').value),
         straordinari: num(document.getElementById('f_straordinari').value),
         bonus_altro: num(document.getElementById('f_bonus_altro').value),
+        premio_risultato: pdr,
+        premio_risultato_tax1: pdrTax1,
         trasferta_tassata: num(document.getElementById('f_trasferta_tassata').value),
         ore_viaggio: num(document.getElementById('f_ore_viaggio').value),
         trasferta_esentasse: num(document.getElementById('f_trasferta_esentasse').value),
@@ -2854,6 +3201,8 @@
         irpef_reale: num(document.getElementById('f_irpef_reale').value),
         addizionali_rata: num(document.getElementById('f_addizionali_rata').value),
         tfr: num(document.getElementById('f_tfr').value),
+        imponibile_fiscale_ufficiale: impFiscUff,
+        imponibile_fiscale_progr: impFiscProgr,
         tfr_maturato: leaveObj.tfr_maturato || 0
       };
       if (anyLeave) out.leave = leaveObj;
@@ -2866,9 +3215,10 @@
       sim.push({ id: -1, ...rec });
       const ym = computeYearModel(rec.anno, sim);
       document.getElementById('formLivePreview').innerHTML = `
-        <div><div class="text-slate-400 text-[11px]">Imponibile RAL ${rec.anno}</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_stip)} <span class="text-indigo-400">(${ym.scaglioneStip}%)</span></div></div>
-        <div><div class="text-slate-400 text-[11px]">Imponibile Totale</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_tot)} <span class="text-amber-400">(${ym.scaglioneFinale}%)</span></div></div>
-        <div><div class="text-slate-400 text-[11px]">Aliq. Marg. Trasferta</div><div class="font-extrabold text-sm text-emerald-400">${fmtPct(ym.aliqMargTrasf)}</div></div>
+        <div><div class="text-slate-400 text-[11px]">Lordo Tot. ${rec.anno} (incl. PDR)</div><div class="font-extrabold text-sm text-white">${fmtEuro(ym.lordoTotale)}</div></div>
+        <div><div class="text-slate-400 text-[11px]">Imp. Fisc. RAL (no PDR)</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_stip)} <span class="text-indigo-400">(${ym.scaglioneStip}%)</span></div></div>
+        <div><div class="text-slate-400 text-[11px]">Imp. Fisc. Totale (no PDR)</div><div class="font-extrabold text-sm">${fmtEuro(ym.R_tot_eff)} <span class="text-amber-400">(${ym.scaglioneFinale}%)</span></div></div>
+        <div><div class="text-slate-400 text-[11px]">${rec.premio_risultato > 0 ? 'Premio PDR (Tax 1%)' : 'Aliq. Marg. Trasferta'}</div><div class="font-extrabold text-sm text-emerald-400">${rec.premio_risultato > 0 ? `${fmtEuro(rec.premio_risultato)} → -${fmtEuro(rec.premio_risultato_tax1)}` : fmtPct(ym.aliqMargTrasf)}</div></div>
       `;
     }
 
@@ -3064,21 +3414,25 @@
       const totContributi = findBelow(/Contributi/i, 425, 505, 535, 595);
       const quotaMatTfr = findBelow(/matur\.?\s*TFR/i, 225, 300, 510, 565);
       const impFiscaleUff = findBelow(/Fiscale/i, 35, 100, 645, 675);
+      const impFiscaleCong = findBelow(/Fiscale/i, 35, 100, 698, 725);
       const impostaNetta = findBelow(/netta/i, 425, 505, 640, 695);
-      const impDetassazione = findBelow(/detassazione/i, 100, 170, 675, 710);
+      const impDetassato = findBelow(/detassato/i, 35, 100, 672, 705);
+      const impDetassazione = findBelow(/detassazione/i, 100, 170, 672, 705);
       const congDebito = findBelow(/debito/i, 425, 493, 690, 745);
       const congCredito = findBelow(/credito/i, 493, 565, 690, 745);
       const nettoPagare = findBelow(/pagare/i, 493, 565, 795, 840);
 
-      const sumTaxable = res.stipendio_base + res.tredicesima + res.straordinari + res.bonus_altro + res.trasferta_tassata + res.ore_viaggio;
+      const pdrAmt = res.premio_risultato || 0;
+      const sumTaxable = res.stipendio_base + res.tredicesima + res.straordinari + res.bonus_altro + res.trasferta_tassata + res.ore_viaggio + pdrAmt;
       res.lordo_reale = impPrevNonArr || sumTaxable;
       res.contributi_reali = totContributi;
-      const pdrAmt = res.premio_risultato || 0;
-      const pdrTax1 = pdrAmt > 0 ? Math.round(pdrAmt * 0.01 * 100) / 100 : 0;
+      const pdrBase1 = impDetassato > 0 ? impDetassato : Math.max(0, pdrAmt * (1 - 0.0949));
+      const pdrTax1 = impDetassazione > 0 ? impDetassazione : (pdrAmt > 0 ? Math.round(pdrBase1 * 0.01 * 100) / 100 : 0);
       res.premio_risultato_tax1 = pdrTax1;
-      res.irpef_reale = impostaNetta + impDetassazione + congDebito - congCredito; // Imposta netta + detassazione PDR (1%) + conguaglio
+      res.irpef_reale = impostaNetta + (impDetassazione > 0 ? impDetassazione : pdrTax1) + congDebito - congCredito;
       res.netto_reale = nettoPagare;
       res.imponibile_fiscale_ufficiale = impFiscaleUff;
+      res.imponibile_fiscale_progr = impFiscaleCong || 0;
       res.tfr_maturato = quotaMatTfr;
       res.leave.tfr_maturato = quotaMatTfr;
 
@@ -3136,12 +3490,28 @@
         res.leave.co_godute = rCo[2];
         res.leave.co_res_attuale = rCo[4];
         res.leave.co_res_aa2 = rCo[5];
-        hasPage3 = (rFerie[3] > 0 || rFerie[5] > 0 || rPar[3] > 0 || rCo[4] > 0 || rBo[3] > 0);
+        const impLbl = summaryPage.find(it => /Impon\.?\s*Fisc\.?\s*Progr/i.test(it.str) && it.y >= 450 && it.y <= 505);
+        let impProgr = 0;
+        if (impLbl) {
+          const cands = summaryPage
+            .filter(it => it.y >= impLbl.y + 4 && it.y <= impLbl.y + 26 && it.x >= impLbl.x - 12 && it.x <= impLbl.x + 70)
+            .map(it => ({ dy: Math.abs(it.y - (impLbl.y + 13)), v: parseItStrict(it.str) }))
+            .filter(x => x.v !== null)
+            .sort((a, b) => a.dy - b.dy);
+          if (cands.length) impProgr = cands[0].v;
+        }
+        if (impProgr > 0) {
+          res.imponibile_fiscale_progr = impProgr;
+          res.leave.imponibile_fiscale_progr = impProgr;
+        } else if (res.imponibile_fiscale_progr > 0) {
+          res.leave.imponibile_fiscale_progr = res.imponibile_fiscale_progr;
+        }
+        hasPage3 = (rFerie[3] > 0 || rFerie[5] > 0 || rPar[3] > 0 || rCo[4] > 0 || rBo[3] > 0 || impProgr > 0);
       }
 
       // Arrotonda tutti gli importi a 2 decimali
       const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
-      ['stipendio_base','tredicesima','straordinari','premio_risultato','premio_risultato_tax1','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','altro_netto','lordo_reale','netto_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','tfr_maturato']
+      ['stipendio_base','tredicesima','straordinari','premio_risultato','premio_risultato_tax1','bonus_altro','trasferta_tassata','ore_viaggio','trasferta_esentasse','rimborso','altro_netto','lordo_reale','netto_reale','contributi_reali','irpef_reale','addizionali_rata','tfr','tfr_maturato','imponibile_fiscale_ufficiale','imponibile_fiscale_progr']
         .forEach(k => res[k] = r2(res[k]));
       LEAVE_FIELDS.forEach(k => res.leave[k] = r2(res.leave[k]));
 
@@ -3200,6 +3570,8 @@
           if (rec.tfr > 0) extras.push(`COMETA ${fmtEuro(rec.tfr)}`);
           if (rec.altro_netto !== 0) extras.push(`Altro Netto ${fmtEuro(rec.altro_netto)}`);
           if (rec.premio_risultato > 0) extras.push(`PDR ${fmtEuro(rec.premio_risultato)} (IRPEF 1%: ${fmtEuro(rec.premio_risultato_tax1)})`);
+          if (rec.imponibile_fiscale_ufficiale > 0) extras.push(`Imp. Fisc. Mese ${fmtEuro(rec.imponibile_fiscale_ufficiale)}`);
+          if (rec.imponibile_fiscale_progr > 0) extras.push(`Impon. Fisc. Progr. ${fmtEuro(rec.imponibile_fiscale_progr)}`);
           if (meta.hasPage3) extras.push(`Pag. 3 Ferie/PAR/BO/CO letta`);
 
           st.className = 'text-xs font-semibold px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 leading-relaxed';
@@ -3288,11 +3660,11 @@
       const years = getSortedYears();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
-        return { Anno: y, Azienda: ym.aziende, Mesi: ym.mesi, Lordo_RAL: ym.lordoStip, Lordo_Trasf_Viag: ym.lordoTrasfTass, Lordo_Tot_Tassabile: ym.lordoTotale, Esentasse_Rimb: ym.trasfEsente + ym.rimborso, INPS_Pct: Number(ym.inpsPct.toFixed(2)), IRPEF_Pct: Number(ym.irpefPct.toFixed(2)), Tot_Tratt_Pct: Number(ym.totTrattPct.toFixed(2)), Netto_Stimato: Number(ym.nettoTotStim.toFixed(2)), Netto_Reale: ym.nettoReale };
+        return { Anno: y, Azienda: ym.aziende, Mesi: ym.mesi, Lordo_RAL_Ord: ym.lordoStipOrd, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, Lordo_Trasf_Viag: ym.lordoTrasfTass, Lordo_Tot_Tassabile: ym.lordoTotale, Imponibile_Fiscale_NoPDR: Number(ym.R_tot_eff.toFixed(2)), Esentasse_Rimb: ym.trasfEsente + ym.rimborso, INPS_Pct: Number(ym.inpsPct.toFixed(2)), IRPEF_Pct: Number(ym.irpefPct.toFixed(2)), Tot_Tratt_Pct: Number(ym.totTrattPct.toFixed(2)), Netto_Stimato: Number(ym.nettoTotStim.toFixed(2)), Netto_Reale: ym.nettoReale };
       })), 'Riepilogo_Completo');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
-        return { Anno: y, Base: ym.base, Tredicesima: ym.tred, Straordinari: ym.stra, Bonus: ym.bonus, Lordo_RAL: ym.lordoStip, INPS: Number(ym.inpsStip.toFixed(2)), Imp_IRPEF: Number(ym.R_stip.toFixed(2)), IRPEF_Netta: Number(ym.irpefNettaStip.toFixed(2)), Netto_RAL: Number(ym.nettoStip.toFixed(2)) };
+        return { Anno: y, Base: ym.base, Tredicesima: ym.tred, Straordinari: ym.stra, Bonus: ym.bonus, PDR_1pct: ym.pdrTot, Lordo_Stip_Tot: ym.lordoStip, INPS: Number(ym.inpsStip.toFixed(2)), Imp_IRPEF_NoPDR: Number(ym.R_stip.toFixed(2)), IRPEF_Netta_e_1pct: Number(ym.irpefNettaStip.toFixed(2)), Netto_Stip_e_PDR: Number(ym.nettoStip.toFixed(2)) };
       })), 'Stipendio_RAL');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(years.map(y => {
         const ym = computeYearModel(y);
